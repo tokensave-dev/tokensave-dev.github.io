@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tokensave.dev/sitemap-index.xml

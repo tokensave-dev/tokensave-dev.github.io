@@ -1,0 +1,59 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, "https://tokensave.dev").toString();
+const preview = import.meta.env.PUBLIC_DEPLOY_CONTEXT === "preview";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {preview && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#0d1117" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="TokenSave home"><img src="/logo.png" alt="" /> TokenSave</a>
+      <nav aria-label="Main navigation">
+        <a href="/benchmarks/">Benchmarks</a><a href="/vs">Compare</a><a href="/blog/">Blog</a>
+        <a href="/changelog/">Changelog</a><a href="/community/">Community</a>
+        <a href="https://docs.tokensave.dev/">Documentation ↗</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <p>TokenSave — semantic code intelligence for AI coding agents.</p>
+      <nav aria-label="Footer navigation">
+        <a href="https://docs.tokensave.dev/">Documentation</a>
+        <a href="https://github.com/aovestdipaperino/tokensave">GitHub</a>
+        <a href="/community/">Community</a>
+      </nav>
+      <small>Worldwide counter is community-reported telemetry; the counter service is operated separately.</small>
+    </footer>
+  </body>
+</html>
+<style is:global>
+  :root { color-scheme: dark light; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#9da7b1; --green:#3fb950; --blue:#58a6ff; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+  * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--text); line-height:1.65 }
+  a { color:var(--green); text-underline-offset:.2em } a:hover { color:#8ce99a }
+  .skip { position:absolute; left:-10000px; top:1rem; background:var(--card); padding:.75rem; z-index:5 } .skip:focus { left:1rem }
+  .site-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; max-width:1100px; margin:auto; padding:1rem 1.5rem; border-bottom:1px solid var(--border) }
+  .brand { display:flex; align-items:center; gap:.65rem; color:var(--text); font-weight:800; text-decoration:none; white-space:nowrap }.brand img { width:32px;height:32px;object-fit:contain }
+  nav { display:flex; flex-wrap:wrap; gap:.75rem 1rem } nav a { text-decoration:none }
+  main { max-width:1100px; margin:0 auto; padding:2rem 1.5rem 5rem } footer { border-top:1px solid var(--border); padding:2rem 1.5rem; color:var(--muted); text-align:center } footer nav { justify-content:center; margin:1rem }
+  .hero { text-align:center; padding:5rem 0 3rem }.hero h1 { font-size:clamp(2rem,6vw,4.2rem); line-height:1.1; max-width:900px; margin:.5rem auto 1rem }.hero p { color:var(--muted); max-width:700px; margin:1rem auto 2rem }
+  .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.12em }.button { display:inline-block; padding:.75rem 1rem; background:var(--green); color:#07100a; border-radius:.4rem; font-weight:700; text-decoration:none }.button.secondary { border:1px solid var(--border); background:var(--card); color:var(--text) }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:1rem; margin:2rem 0 }.card { background:var(--card); border:1px solid var(--border); border-radius:.65rem; padding:1.25rem }.card h2,.card h3 { margin-top:0 } h1,h2,h3 { line-height:1.25 } pre,code { background:var(--card); border-radius:.25rem } pre { padding:1rem; overflow-x:auto } code { padding:.1rem .3rem }
+  .counter { text-align:center; border:1px solid var(--border); border-radius:.65rem; padding:1.5rem; margin:2rem auto; max-width:700px; background:var(--card) }.counter strong { display:block; font-size:clamp(2rem,7vw,3rem); color:var(--green); font-variant-numeric:tabular-nums }.flags { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem; margin-top:.75rem }
+  @media (prefers-color-scheme: light) { :root { --bg:#fff;--card:#f6f8fa;--border:#d0d7de;--text:#1f2328;--muted:#59636e;--green:#1a7f37;--blue:#0969da } .button { color:white } }
+  @media (max-width:700px) { .site-header { align-items:flex-start; flex-direction:column }.site-header nav { gap:.6rem 1rem }.hero { padding:3rem 0 2rem } }
+</style>
