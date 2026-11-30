@@ -1,0 +1,79 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+---
+<SiteLayout title="TokenSave — Semantic code intelligence for AI agents" description="Fewer tokens. Fewer tool calls. 100% local. TokenSave gives coding agents a searchable semantic knowledge graph of your codebase.">
+  <section class="hero">
+    <p class="eyebrow">Fewer tokens · Fewer tool calls · 100% local</p>
+    <h1>Give your coding agent a map of your codebase.</h1>
+    <p>TokenSave indexes code into a local semantic knowledge graph, so AI agents can find symbols, relationships and relevant context without repeatedly scanning the repository.</p>
+    <a class="button" href="https://docs.tokensave.dev/getting-started/installation/">Get started</a>
+    <a class="button secondary" href="https://github.com/aovestdipaperino/tokensave">View on GitHub</a>
+  </section>
+  <section class="counter" aria-live="polite">
+    <span>Community-reported tokens saved</span><strong id="counter-value">Loading…</strong>
+    <div id="country-flags" class="flags" aria-label="Countries contributing"></div>
+    <small id="counter-state">Fetching the public community counter.</small>
+  </section>
+  <section class="grid" aria-label="Product features">
+    <article class="card"><h2>Search by meaning</h2><p>Find relevant functions, types and files through indexed code relationships and natural-language context.</p></article>
+    <article class="card"><h2>Understand impact</h2><p>Explore callers, callees and dependencies before making changes.</p></article>
+    <article class="card"><h2>Keep code local</h2><p>Index and retrieval are designed to run locally. The optional public counter is separate from repository contents.</p></article>
+  </section>
+  <section class="card">
+    <h2>Install TokenSave</h2>
+    <pre><code>cargo install tokensave
+tokensave install
+cd /path/to/your/project
+tokensave init</code></pre>
+    <p><a href="https://docs.tokensave.dev/getting-started/installation/">See platform-specific installation, first use and configuration →</a></p>
+  </section>
+  <section>
+    <h2>Works with the coding agents you already use</h2>
+    <p>TokenSave's CLI configures MCP integrations for Claude Code, Codex CLI, Gemini CLI, Cursor, OpenCode, GitHub Copilot, Qwen Code, Zed, Cline, Roo Code, Kiro, Pi and other supported agents.</p>
+    <p><a href="https://docs.tokensave.dev/integrations/agents/">See the current agent matrix and setup instructions →</a></p>
+  </section>
+  <section>
+    <h2>Explore the ecosystem</h2>
+    <div class="grid">
+      <a class="card" href="/vs"><h3>Compare TokenSave</h3><p>Explore the comparison hub and product-specific analyses.</p></a>
+      <a class="card" href="/benchmarks/"><h3>Benchmarks</h3><p>Review evidence, methodology and limitations.</p></a>
+      <a class="card" href="/community/"><h3>Community</h3><p>Find support, contribution and sponsor information.</p></a>
+    </div>
+    <p>Windows code signing is provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+    <p>Support open-source development via <a href="https://ko-fi.com/aovestdipaperino">Ko-fi</a> or <a href="https://github.com/sponsors/aovestdipaperino">GitHub Sponsors</a>.</p>
+  </section>
+  <script>
+    import { loadCommunityCounter } from "../lib/counter.js";
+    const counterUrl = import.meta.env.PUBLIC_COUNTER_API_URL ?? "https://tokensave-counter.enzinol.workers.dev";
+    const total = document.querySelector("#counter-value");
+    const state = document.querySelector("#counter-state");
+    const flags = document.querySelector("#country-flags");
+    const format = new Intl.NumberFormat();
+    try {
+      const { total: value, countries } = await loadCommunityCounter(counterUrl);
+      total.textContent = format.format(value);
+      state.textContent = "Approximate community total; supplied by the separate TokenSave counter service.";
+      const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+      for (const flag of countries) {
+        const codepoints = [...flag].map((character) => character.codePointAt(0));
+        const code = codepoints.length === 2
+            ? String.fromCharCode(codepoints[0] - 0x1f1e6 + 65) + String.fromCharCode(codepoints[1] - 0x1f1e6 + 65)
+            : "";
+        const name = code ? (countryNames.of(code) ?? code) : "Contributor country";
+        const item = document.createElement("span");
+        item.textContent = flag;
+        item.title = name;
+        item.setAttribute("aria-label", name);
+        flags.append(item);
+      }
+      if (!flags.childElementCount) flags.textContent = "🌍";
+    } catch {
+      if (total.textContent === "Loading…") {
+        total.textContent = "Unavailable";
+        state.textContent = "The community counter is temporarily unavailable; the site remains usable.";
+      } else {
+        flags.textContent = "🌍";
+      }
+    }
+  </script>
+</SiteLayout>

@@ -1,68 +1,53 @@
 # TokenSave Website
 
-The official website and documentation repository for [TokenSave](https://tokensave.dev/), an open-source code intelligence and context optimization tool for AI coding agents.
+The independent Astro product website for [tokensave.dev](https://tokensave.dev/). Technical documentation lives at [docs.tokensave.dev](https://docs.tokensave.dev/); it is not built from this repository.
 
-## Overview
-
-This repository will provide a unified entry point to the TokenSave ecosystem, bringing together product information, technical documentation, benchmarks, announcements, release notes and community resources under a single domain, build and deployment.
-
-**Status:** In development. The existing production website remains live while the unified replacement is being prepared. Follow the [website implementation roadmap](https://github.com/tokensave-dev/tokensave-website/issues/1) for progress.
-
-## Planned technology stack
-
-- [Astro](https://astro.build/) — website pages and shared components.
-- [Starlight](https://starlight.astro.build/) — integrated technical documentation and navigation.
-- Markdown and MDX — documentation and editorial content.
-- GitHub Actions — automated validation, builds and deployment.
-
-## Website structure
+## Routes
 
 | Route | Purpose |
-| --- | --- |
-| `/` | Product overview, benefits and quick start |
-| `/docs/` | Installation, configuration, CLI, MCP, agent integrations and troubleshooting |
-| `/benchmarks/` | Reproducible benchmarks and methodology |
-| `/vs` | Comparisons with alternative tools |
-| `/blog/` | Announcements and technical articles |
-| `/changelog/` | Release notes and GitHub release links |
-| `/community/` | Support, contribution and community resources |
+|---|---|
+| `/` | Product, installation CTA, supported integrations and live community counter |
+| `/vs` and `/vs-*` | Comparison hub and eight migrated comparisons |
+| `/benchmarks/` | Benchmark evidence, methodology and caveats |
+| `/blog/` | Product news and articles |
+| `/changelog/` | GitHub releases |
+| `/community/` | Support and contribution links |
+| `/docs/*` | Redirects to the standalone documentation site |
 
-Routes are proposed. Existing public URLs will be preserved or redirected to equivalent content.
+Comparison pages and the logo are migrated from [`aovestdipaperino/tokensave-cloud`](https://github.com/aovestdipaperino/tokensave-cloud), baseline `7d7d1880affe57b9f44702a406289279c6e4cf3a`. See their source and licenses for provenance. The existing Worker, `POST /increment`, Redis, telemetry configuration, and secrets remain owned by `tokensave-cloud`.
 
-## TokenSave ecosystem
+## Develop
 
-| Repository | Responsibility |
-| --- | --- |
-| [TokenSave](https://github.com/aovestdipaperino/tokensave) | Main CLI and MCP server |
-| [tokensave-core](https://github.com/tokensave-dev/tokensave-core) | Shared Rust engine |
-| [tokensave-plugins](https://github.com/tokensave-dev/tokensave-plugins) | Official agent plugins and integrations |
-| [tokensave-website](https://github.com/tokensave-dev/tokensave-website) | Official website and public documentation |
-| [tokensave-cloud](https://github.com/aovestdipaperino/tokensave-cloud) | Existing website migration source and telemetry backend |
-| [.github](https://github.com/tokensave-dev/.github) | Organization-wide governance and coordination |
+Requirements: Node.js 20+ and npm.
 
-## Development
+```sh
+npm ci
+npm run dev
+npm run check
+npm run build
+npm run preview
+```
 
-The Astro/Starlight project has not yet been initialized. Runtime requirements, dependency installation, local development, build and preview commands will be documented here once the toolchain is established.
+`npm run links` checks internal route references. The production build is static and self-contained; it does not fetch files or dependencies from the docs repository. Set `PUBLIC_COUNTER_API_URL` at build time only when the public counter Worker URL changes; it is a public read endpoint, never a secret.
 
-## Migration and deployment
+## CI, deployment and rollback
 
-The existing website in `tokensave-cloud` is the migration baseline. Its branding, comparison pages, installation guidance and public token-saving statistics should be preserved and validated. The telemetry backend, storage and secrets remain in `tokensave-cloud`.
+Pull requests run the independent install, link check, Astro check and production build. Production hosting/domain configuration is intentionally not changed by this repository until maintainers verify staging, ownership, HTTPS, redirects and rollback.
 
-The unified website will use a single production deployment at **https://tokensave.dev/**. Production cutover will take place only after staging validation, legacy URL checks and rollback preparation.
+For a future cutover, deploy a reviewed commit to a preview first; validate the route and counter checklist below; record the currently served build and its rollback procedure; then have an authorized maintainer perform the host/domain switch. Roll back by redeploying the recorded prior build and restoring the prior host routing. Do not remove the existing `tokensave-cloud` deployment or claim `tokensave.dev` concurrently.
+
+## Validation checklist
+
+- Check all eight `/vs-*` routes, `/vs`, and their assets at desktop and mobile widths.
+- Test counter success, empty/error response and unavailable Worker states. The website only reads `GET /total` and `GET /countries`; no credentials are used.
+- Confirm every `/docs/*` route leads to the equivalent docs page and reciprocal links work.
+- Check keyboard access, reduced motion, contrast, canonical URLs, sitemap and robots output in the generated site.
+- Verify staging HTTPS and the host's rollback path before any production change.
 
 ## Contributing
 
-Contributions to documentation, accessibility, website design, examples and benchmarks are welcome.
-
-- Open an [issue](https://github.com/tokensave-dev/tokensave-website/issues) to report a problem or propose an improvement.
-- Coordinate major changes with the [implementation roadmap](https://github.com/tokensave-dev/tokensave-website/issues/1).
-- Keep documentation accurate, distinguish stable from beta features and preserve existing links.
-- Support performance claims with reproducible evidence and cite relevant sources.
+Use focused branches and pull requests. Keep technical guides in `tokensave-docs`, verify version-sensitive claims against released TokenSave, and include sources/methodology for benchmarks and comparison claims. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-The website's licensing will be finalized during repository initialization. Imported source code and assets must retain their applicable licenses, copyright notices and attribution, including existing MIT/Apache-2.0 notices where applicable.
-
----
-
-Maintained by the [TokenSave community](https://github.com/tokensave-dev).
+The migrated comparison source retains its upstream MIT and Apache-2.0 license texts. Imported assets and text retain original attribution; see [PROVENANCE.md](PROVENANCE.md).
