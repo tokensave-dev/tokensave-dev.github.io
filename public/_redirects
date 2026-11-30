@@ -1,0 +1,3 @@
+/docs https://docs.tokensave.dev/ 301
+/docs/ https://docs.tokensave.dev/ 301
+/docs/* https://docs.tokensave.dev/:splat 301
