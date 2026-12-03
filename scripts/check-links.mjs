@@ -14,13 +14,13 @@ walk(root);
 const paths = new Set(["/", "/vs", "/benchmarks/", "/blog/", "/changelog/", "/community/"]);
 for (const file of files) {
   const rel = file.slice(root.length + 1).replace(/(?:index)?\.astro$/, "").replace(/\.mdx?$/, "");
-  if (rel && !rel.startsWith("..")) paths.add(`/${rel}`);
+  if (rel && !rel.startsWith("..")) { paths.add(`/${rel}`); paths.add(`/${rel.replace(/index$/, "").replace(/\/$/, "")}/`); }
 }
 const missing = [];
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   for (const [, href] of text.matchAll(/\bhref=["'](\/[^"'#?]*)["']/g)) {
-    if (href.startsWith("/docs/") || href === "/docs") continue;
+    
     if (paths.has(href) || existsSync(join("public", href.replace(/^\//, ""))) ||
         existsSync(join("public", href.replace(/\/$/, ""), "index.html"))) continue;
     missing.push(`${file}: ${href}`);
