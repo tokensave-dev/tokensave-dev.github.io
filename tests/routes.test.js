@@ -31,3 +31,12 @@ test("counter integration remains public read-only and attribution is retained",
   assert.match(page, /SignPath Foundation/);
   assert.match(page, /ko-fi\.com\/aovestdipaperino/);
 });
+
+ test("documentation uses local routes and the shared layout", () => {
+  const layout = readFileSync("src/layouts/SiteLayout.astro", "utf8");
+  assert.match(layout, /href="\/docs\/">Documentation/);
+  assert.doesNotMatch(layout, /docs\.tokensave\.dev/);
+  for (const route of ["getting-started/installation","guides/indexing","reference/cli","reference/mcp","integrations/agents","troubleshooting/faq"]) {
+    assert.match(readFileSync(`src/pages/docs/${route}/index.md`, "utf8"), /layouts\/DocsLayout\.astro/);
+  }
+});
