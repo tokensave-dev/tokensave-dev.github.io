@@ -10,17 +10,17 @@ export function getStaticPaths() {
   }));
 }
 
-const { source } = Astro.props;
+const { source } = Astro.props as { source: string };
 const title = source.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? "Compare | TokenSave";
 const description = source.match(/<meta name="description" content="([^"]*)"/i)?.[1] ?? "TokenSave comparisons";
-const ogTitle = source.match(/<link rel="stylesheet" href="/vs-assets/style.css" />
-    <meta property="og:title" content="([^"]*)"/i)?.[1] ?? title;
+const ogTitle = source.match(/<meta property="og:title" content="([^"]*)"/i)?.[1] ?? title;
 const ogDescription = source.match(/<meta property="og:description" content="([^"]*)"/i)?.[1] ?? description;
 const body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? "";
 const content = body.replace(/<footer>[\s\S]*?<\/footer>/i, "");
 ---
 <SiteLayout title={title} description={description} comparison>
   <Fragment slot="head">
+    <link rel="stylesheet" href="/vs-assets/style.css" />
     <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={ogDescription} />
     <meta property="og:type" content="article" />
