@@ -1,0 +1,36 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+
+export function getStaticPaths() {
+  const sources = import.meta.glob("../comparisons/*.html", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+  return Object.entries(sources).map(([path, source]) => ({
+    params: { comparison: path.split("/").pop()!.replace(/\.html$/, "") },
+    props: { source },
+  }));
+}
+
+const { source } = Astro.props;
+const title = source.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? "Compare | TokenSave";
+const description = source.match(/<meta name="description" content="([^"]*)"/i)?.[1] ?? "TokenSave comparisons";
+const ogTitle = source.match(/<link rel="stylesheet" href="/vs-assets/style.css" />
+    <meta property="og:title" content="([^"]*)"/i)?.[1] ?? title;
+const ogDescription = source.match(/<meta property="og:description" content="([^"]*)"/i)?.[1] ?? description;
+const body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? "";
+const content = body.replace(/<footer>[\s\S]*?<\/footer>/i, "");
+---
+<SiteLayout title={title} description={description} comparison>
+  <Fragment slot="head">
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:type" content="article" />
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-4V15HR4961"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-4V15HR4961');
+    </script>
+  </Fragment>
+  <div class="comparison-content" set:html={content} />
+</SiteLayout>

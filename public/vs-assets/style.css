@@ -1,47 +1,18 @@
 /* Shared styles for the tokensave.dev comparison pages (/vs-*). */
 
 :root {
-  --bg: #0d1117;
-  --bg-card: #161b22;
+  --bg-card: var(--card);
   --bg-code: #1c2128;
-  --border: #30363d;
-  --text: #e6edf3;
-  --text-dim: #8b949e;
-  --text-dimmer: #6e7681;
-  --green: #3fb950;
+  --text-dim: var(--muted);
+  --text-dimmer: #9da7b1;
   --green-dim: #238636;
   --green-glow: rgba(63, 185, 80, 0.15);
-  --blue: #58a6ff;
   --purple: #bc8cff;
   --orange: #d29922;
-  --font-mono: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, 'Liberation Mono', Menlo, monospace;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+.comparison-content {
 
-html { scroll-behavior: smooth; background: var(--bg); }
-
-body {
-  font-family: var(--font-mono);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-  overflow-x: hidden;
-}
-
-/* Scanline overlay, matching the homepage */
-body::after {
-  content: '';
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: repeating-linear-gradient(
-    0deg, transparent, transparent 2px,
-    rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px
-  );
-  pointer-events: none;
-  z-index: 9999;
-}
 
 .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
 
@@ -281,27 +252,6 @@ pre .g { color: var(--green); }
 .vs-card .kind { font-size: 0.62rem; color: var(--text-dimmer); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
 .vs-card p { font-size: 0.72rem; color: var(--text-dim); line-height: 1.7; }
 
-/* ── Footer ─────────────────────────────────────── */
-
-footer {
-  border-top: 1px solid var(--border);
-  padding: 32px 0;
-  text-align: center;
-  font-size: 0.7rem;
-  color: var(--text-dimmer);
-}
-
-footer .badges { display: flex; justify-content: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-
-footer .badge {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px 10px;
-  font-size: 0.65rem;
-  color: var(--text-dim);
-}
-
 /* ── Responsive ─────────────────────────────────── */
 
 @media (max-width: 768px) {
@@ -309,4 +259,6 @@ footer .badge {
   .metrics { grid-template-columns: 1fr; }
   .verdict { grid-template-columns: 1fr; }
   .vs-grid { grid-template-columns: 1fr; }
+}
+
 }
