@@ -228,7 +228,7 @@ See [Opt-in filesystem watcher](/docs/guides/indexing/#opt-in-filesystem-watcher
 
 ## Detailed command reference
 
-This reference follows the upstream [CLI definitions](https://github.com/aovestdipaperino/tokensave/blob/master/src/cli.rs) (source snapshot `01c4b9cded92`, a blob identifier rather than a release version). Installed releases may differ; run `tokensave --help` and `tokensave <command> --help` to confirm availability. Square brackets denote optional arguments; uppercase placeholders are values to replace. Run project commands from the repository root unless passing an explicit project path. Quote paths containing spaces on all platforms. Internal hooks and worker commands are deliberately excluded from the public interface.
+This reference follows the upstream [CLI definitions](https://github.com/aovestdipaperino/tokensave/blob/master/src/cli.rs) (source snapshot `01c4b9cded92`, a blob identifier rather than a release version). Installed releases may differ; run `tokensave --help` and `tokensave COMMAND --help` to confirm availability. Square brackets denote optional arguments; uppercase placeholders are values to replace. Run project commands from the repository root unless passing an explicit project path. Quote paths containing spaces on all platforms. Internal hooks and worker commands are deliberately excluded from the public interface.
 
 ### Command index
 
@@ -282,7 +282,7 @@ This reference follows the upstream [CLI definitions](https://github.com/aovestd
 Inspect explicit source membership in a compilation database
 
 ```text
-tokensave build-context [--project PROJECT] <--database DATABASE> [--scope SCOPE] [--node-id NODE_ID] [--depth DEPTH] [--dependencies] [--source SOURCE] [--offset OFFSET]
+tokensave build-context [--project PROJECT] --database DATABASE [--scope SCOPE] [--node-id NODE_ID] [--depth DEPTH] [--dependencies] [--source SOURCE] [--offset OFFSET]
 ```
 
 | Argument or option | Meaning | Default / constraints |
@@ -331,7 +331,7 @@ tokensave dotnet --help
 Export one indexed file as an experimental Graphify snapshot (no sync)
 
 ```text
-tokensave graphify-export [--project PROJECT] <--file FILE> <--output OUTPUT> [--max-nodes MAX_NODES] [--max-edges MAX_EDGES]
+tokensave graphify-export [--project PROJECT] --file FILE --output OUTPUT [--max-nodes MAX_NODES] [--max-edges MAX_EDGES]
 ```
 
 | Argument or option | Meaning | Default / constraints |
@@ -339,8 +339,8 @@ tokensave graphify-export [--project PROJECT] <--file FILE> <--output OUTPUT> [-
 | `--project PROJECT` | Project root (default: discover from current directory) | Optional |
 | `--file FILE` | Repository-relative source file using / separators | Required |
 | `--output OUTPUT` | New output JSON path; existing files are refused | Required |
-| `--max-nodes MAX_NODES` | See command help for details. | Default: `1000` |
-| `--max-edges MAX_EDGES` | See command help for details. | Default: `5000` |
+| `--max-nodes MAX_NODES` | Maximum nodes included in the exported snapshot. | Default: `1000` |
+| `--max-edges MAX_EDGES` | Maximum edges included in the exported snapshot. | Default: `5000` |
 
 **Example**
 
@@ -353,7 +353,7 @@ tokensave graphify-export --file src/main.rs --output graph.json
 Compare a SCIP index with the graph, read-only (experimental, no sync)
 
 ```text
-tokensave scip-compare [--project PROJECT] <--index INDEX> [--rebase-root] [--max-index-mib MAX_INDEX_MIB] [--samples SAMPLES]
+tokensave scip-compare [--project PROJECT] --index INDEX [--rebase-root] [--max-index-mib MAX_INDEX_MIB] [--samples SAMPLES]
 ```
 
 | Argument or option | Meaning | Default / constraints |
@@ -415,7 +415,7 @@ tokensave okf validate ./knowledge --strict
 Export the code index as an OKF bundle (read-only; no sync)
 
 ```text
-tokensave okf export [--project PROJECT] <--output OUTPUT> [--max-files MAX_FILES] [--max-symbols MAX_SYMBOLS] [--max-links MAX_LINKS]
+tokensave okf export [--project PROJECT] --output OUTPUT [--max-files MAX_FILES] [--max-symbols MAX_SYMBOLS] [--max-links MAX_LINKS]
 ```
 
 | Argument or option | Meaning | Default / constraints |
@@ -730,9 +730,9 @@ tokensave install [--agent AGENT] [--git-hook GIT_HOOK] [--local] [--approve-wri
 | Argument or option | Meaning | Default / constraints |
 | --- | --- | --- |
 | `--agent AGENT` | Agent to configure (auto-detects if omitted, prompts interactively when several are detected). Repeat the flag to install several agents in a single run, e.g. `tokensave install --agent claude --agent cursor` (#640). | Repeatable / multiple values |
-| `--git-hook GIT_HOOK` | Whether to install git `post-commit` + `post-merge` hooks that run `tokensave sync` after each commit and after `git pull` (plus a `post-checkout` hook for fresh clones/branch tracking). `default` preserves the interactive prompt (or silent skip on non-TTY). `yes` installs without asking; `no` skips without asking. Both install into the **current repository** (#506). `global` instead claims `core.hooksPath`, a single machine-wide setting that forces one hook directory on every repository — which also takes the slot from every other hook installer, so `git lfs install --local`, husky and pre-commit will fail while it is held. | Default: `GitHookMode::Default`; See `--help` for accepted values |
+| `--git-hook GIT_HOOK` | Whether to install git `post-commit` + `post-merge` hooks that run `tokensave sync` after each commit and after `git pull` (plus a `post-checkout` hook for fresh clones/branch tracking). `default` preserves the interactive prompt (or silent skip on non-TTY). `yes` installs without asking; `no` skips without asking. Both install into the **current repository** (#506). `global` instead claims `core.hooksPath`, a single machine-wide setting that forces one hook directory on every repository — which also takes the slot from every other hook installer, so `git lfs install --local`, husky and pre-commit will fail while it is held. | Default: `default`; See `--help` for accepted values |
 | `--local` | Install into the current project's config instead of the user's global config. Only supported for agents with a project-scoped config (claude, cursor, droid, gemini, zed, opencode, roo-code, kiro, auggie, plank). | Off unless supplied |
-| `--approve-write-tool APPROVE_WRITE_TOOLS` | Auto-approve an exact write-capable MCP tool. Repeat to select multiple tools. | Repeatable / multiple values; Conflicts with `--explicit-permissions` |
+| `--approve-write-tool APPROVE_WRITE_TOOLS` | Auto-approve an exact write-capable MCP tool. Repeat to select multiple tools. | Repeatable / multiple values; Conflicts with `--reset-tool-approvals` |
 | `--reset-tool-approvals` | Replace existing TokenSave write grants and whole-server trust with safe defaults. | Off unless supplied; Alias: `--explicit-permissions` |
 
 **Example**
@@ -751,7 +751,7 @@ tokensave reinstall [--approve-write-tool APPROVE_WRITE_TOOLS] [--reset-tool-app
 
 | Argument or option | Meaning | Default / constraints |
 | --- | --- | --- |
-| `--approve-write-tool APPROVE_WRITE_TOOLS` | Auto-approve an exact write-capable MCP tool. Repeat to select multiple tools. | Repeatable / multiple values; Conflicts with `--explicit-permissions` |
+| `--approve-write-tool APPROVE_WRITE_TOOLS` | Auto-approve an exact write-capable MCP tool. Repeat to select multiple tools. | Repeatable / multiple values; Conflicts with `--reset-tool-approvals` |
 | `--reset-tool-approvals` | Replace existing TokenSave write grants and whole-server trust with safe defaults. | Off unless supplied; Alias: `--explicit-permissions` |
 
 **Example**
@@ -1514,7 +1514,7 @@ Review the selected scope before running this operation. Removal can affect pers
 Compare code quality at two indexed branch tips without changing files.
 
 ```text
-tokensave quality-diff <--base BASE> [--target TARGET] [--json] [--fail-on FAIL_ON] [--cyclomatic CYCLOMATIC] [--cognitive COGNITIVE] [--function-lines FUNCTION_LINES] [--fan-out FAN_OUT] [--min-increase MIN_INCREASE] [--allow-stale]
+tokensave quality-diff --base BASE [--target TARGET] [--json] [--fail-on FAIL_ON] [--cyclomatic CYCLOMATIC] [--cognitive COGNITIVE] [--function-lines FUNCTION_LINES] [--fan-out FAN_OUT] [--min-increase MIN_INCREASE] [--allow-stale]
 ```
 
 | Argument or option | Meaning | Default / constraints |
