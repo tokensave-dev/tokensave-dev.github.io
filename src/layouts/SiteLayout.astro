@@ -4,7 +4,8 @@ interface Props {
   description: string;
   comparison?: boolean;
 }
-import ThemeSelect from "../components/ThemeSelect.astro";
+import ThemeInit from "../components/ThemeInit.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 const { title, description, comparison = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, "https://tokensave.dev").toString();
 const preview = import.meta.env.PUBLIC_DEPLOY_CONTEXT === "preview";
@@ -33,15 +34,7 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
-    {/* Apply the saved theme (or the system preference) before first paint to avoid a flash. */}
-    <script is:inline>
-      (() => {
-        let theme;
-        try { theme = localStorage.getItem("tokensave-theme"); } catch {}
-        if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
+    <ThemeInit />
     <slot name="head" />
   </head>
   <body>
@@ -52,7 +45,7 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
         <nav aria-label="Main navigation">
           {navItems.map(([href, label, inSection]) => <a href={href} aria-current={currentState(href, inSection)}>{label}</a>)}
         </nav>
-        <ThemeSelect />
+        <ThemeToggle />
       </div>
     </header>
     <main id="main" tabindex="-1" class:list={{ "comparison-page": comparison }}><slot /></main>
@@ -70,7 +63,8 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
 </html>
 <style is:global>
   :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#9da7b1; --green:#3fb950; --green-hover:#8ce99a; --on-green:#07100a; --blue:#58a6ff; --focus:#58a6ff; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
-  /* Light palette, selected with the theme picker or by the system preference ("Auto"). Same values as docs.tokensave.dev. */
+  :root { --theme-toggle-color:var(--muted); --theme-toggle-hover:var(--text) }
+  /* Light palette, used when the system prefers light or the theme toggle selects it. Same values as docs.tokensave.dev. */
   :root[data-theme="light"] { color-scheme: light; --bg:#ffffff; --card:#f6f8fa; --border:#d0d7de; --text:#1f2328; --muted:#59636e; --green:#1a7f37; --green-hover:#116329; --on-green:#ffffff; --blue:#0969da; --focus:#0969da }
   * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--text); line-height:1.65 }
   a { color:var(--green); text-underline-offset:.2em } a:hover { color:var(--green-hover) }

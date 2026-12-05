@@ -11,7 +11,7 @@
   --orange: #d29922;
 }
 
-/* Light theme (see the theme picker in SiteLayout.astro). */
+/* Light theme (see ThemeToggle.astro). */
 :root[data-theme="light"] {
   --bg-code: #eff2f5;
   --text-dimmer: #59636e;
