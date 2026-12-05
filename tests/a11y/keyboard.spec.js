@@ -1,0 +1,77 @@
+// Keyboard access: skip links, complete tab order without traps, and a
+// visible focus indicator on every tab stop.
+import { test, expect } from "@playwright/test";
+import { stubNetwork } from "./helpers.js";
+
+const pages = ["/", "/vs/", "/vs-serena/", "/vs-graphify/", "/docs/", "/docs/reference/mcp/", "/benchmarks/", "/community/", "/accessibility/", "/404.html"];
+
+test.beforeEach(async ({ page }) => stubNetwork(page));
+
+test("skip link is the first tab stop, is visible on focus and moves focus to main", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.locator("a.skip");
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await expect(skip).toHaveAccessibleName("Skip to main content");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main#main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  // The next tab stop is inside main, not back in the header.
+  expect(await page.evaluate(() => document.querySelector("main").contains(document.activeElement))).toBe(true);
+});
+
+test("documentation pages can skip the sidebar navigation", async ({ page }) => {
+  await page.goto("/docs/guides/configuration/");
+  const skip = page.getByRole("link", { name: "Skip to article" });
+  await skip.focus();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#docs-article")).toBeFocused();
+});
+
+for (const route of pages) {
+  test(`every tab stop on ${route} is reachable, visibly focused and not trapped`, async ({ page }) => {
+    await page.goto(route);
+    const expected = await page.evaluate(() => {
+      const selector = "a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])";
+      const els = [...document.querySelectorAll(selector)].filter((el) => {
+        if (el.closest("[hidden], [inert]") || el.disabled) return false;
+        const style = getComputedStyle(el);
+        return style.visibility !== "hidden" && style.display !== "none" && el.getClientRects().length > 0 || el.classList.contains("skip");
+      });
+      els.forEach((el, i) => { el.dataset.a11yStop = String(i); });
+      return els.length;
+    });
+    expect(expected).toBeGreaterThan(0);
+    const seen = new Set();
+    let previous = null;
+    for (let i = 0; i < expected + 2 && seen.size < expected; i++) {
+      await page.keyboard.press("Tab");
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const style = getComputedStyle(el);
+        const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
+        const shadow = style.boxShadow && style.boxShadow !== "none";
+        return { id: el.dataset.a11yStop ?? null, tag: el.tagName, text: (el.textContent ?? "").trim().slice(0, 40), visible: outline || shadow };
+      });
+      if (!stop) break;
+      expect(stop.id, `focus landed on an unexpected element <${stop.tag}> "${stop.text}"`).not.toBeNull();
+      expect(stop.id, `keyboard trap at <${stop.tag}> "${stop.text}"`).not.toBe(previous);
+      expect(stop.visible, `no visible focus indicator on <${stop.tag}> "${stop.text}"`).toBe(true);
+      seen.add(stop.id);
+      previous = stop.id;
+    }
+    expect(seen.size).toBe(expected);
+  });
+}
+
+test("main navigation marks the current page and section", async ({ page }) => {
+  await page.goto("/benchmarks/");
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Benchmarks" })).toHaveAttribute("aria-current", "page");
+  await page.goto("/vs-serena/");
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Compare" })).toHaveAttribute("aria-current", "true");
+  await page.goto("/docs/reference/cli/");
+  await expect(page.getByRole("navigation", { name: "Documentation" }).getByRole("link", { name: "CLI" })).toHaveAttribute("aria-current", "page");
+});

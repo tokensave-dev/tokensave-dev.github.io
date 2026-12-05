@@ -9,7 +9,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "links": "node scripts/check-links.mjs",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:a11y": "playwright test",
+    "lighthouse": "npx --yes @lhci/cli@0.16.1 autorun"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
@@ -17,6 +19,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.4",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "typescript": "5.9.2"
   }
 }
