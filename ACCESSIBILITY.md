@@ -14,16 +14,16 @@ This document describes the accessibility goals of the TokenSave website, how th
 |---|---|---|
 | Landmarks and structure | `header`/`nav`/`main`/`footer` on every page; one `h1`; no skipped heading levels; unique page titles; `lang="en"` | `src/layouts/SiteLayout.astro` |
 | Bypass blocks | "Skip to main content" link (first tab stop) on all pages | `SiteLayout.astro` |
-| Focus | 3 px `:focus-visible` outline in `--focus` (#58a6ff: 7.5:1 on `--bg`, 6.9:1 on `--card`); `Highlight` in forced-colours mode | `SiteLayout.astro` |
+| Focus | 3 px `:focus-visible` outline in `--focus` (dark #58a6ff: 7.5:1 on `--bg`, 6.9:1 on `--card`; light #0969da: 5.2:1 on `--bg`); `Highlight` in forced-colours mode | `SiteLayout.astro` |
 | Current location | `aria-current="page"` (exact page) or `"true"` (section) in the main navigation, shown with an underline as well as colour | `SiteLayout.astro` |
-| Contrast | Dark theme text ≥ 4.5:1; code highlighting uses Shiki `github-dark-default` on `--card` (comments 5.6:1, previously 3.6:1 with `github-dark`) | `astro.config.mjs` |
+| Contrast | Text ≥ 4.5:1 in both themes; code highlighting uses Shiki `github-dark-default` on `--card` (comments 5.6:1, previously 3.6:1 with `github-dark`); code blocks stay dark in the light theme because `github-light-default` comments are only 4.25:1 on the light `--card` | `astro.config.mjs` |
 | Links | In-text links are underlined, so they are not distinguished by colour alone | `SiteLayout.astro`, `public/vs-assets/style.css` |
 | Tables | Comparison tables use `<th scope="col">` and `<th scope="row">`; every wide table sits in a named, focusable `role="region"` that scrolls horizontally | `src/comparisons/*.html` |
 | Code blocks | `pre` blocks are focusable so they can be scrolled with the keyboard; the install snippet is a labelled region | Shiki default, `src/pages/index.astro` |
 | Dynamic content | Counter total and status are `aria-live="polite"`; country flags are a named list of `role="img"` items named via `Intl.DisplayNames` | `src/pages/index.astro` |
 | Motion | `prefers-reduced-motion: reduce` disables all transitions and animations | `SiteLayout.astro` |
 | Reflow | No horizontal page scrolling at 320 CSS px, at 200% text size or with WCAG 1.4.12 text spacing; wide tables and code scroll inside their own region | Tested in `tests/a11y/layout.spec.js` |
-| Colour scheme | Single dark theme with `color-scheme: dark`; see limitations | `SiteLayout.astro` |
+| Colour scheme | Dark and light themes with matching `color-scheme`. A Dark/Light/Auto picker (a native, labelled `<select>`) sits in the header; Auto, the default, follows `prefers-color-scheme`. The choice is stored in `localStorage` and applied before first paint. Same control and palettes as docs.tokensave.dev | `SiteLayout.astro`, `src/components/ThemeSelect.astro` |
 
 ## Testing methodology
 
@@ -63,7 +63,6 @@ npm run lighthouse                # Lighthouse CI against dist/
 
 ## Known limitations
 
-- **Dark theme only.** The site does not offer a light theme or follow `prefers-color-scheme: light`. This is a deliberate design decision, guarded by `tests/routes.test.js`. WCAG does not require multiple themes; the dark theme is tested on its own merits, and also with the light preference emulated, so the page stays consistent. A light theme would need a maintainer decision.
 - **Emoji flags.** The names of country flags come from the browser's `Intl.DisplayNames`. Some screen readers may also read the emoji itself.
 - **Small type on comparison pages.** The migrated comparison pages use small type (down to about 10 px) on desktop. Text scales with browser zoom and text settings (WCAG 1.4.4 is met), and the smallest labels are raised to at least 12 px on phones, but desktop reading comfort could be better.
 - **Third-party analytics.** Comparison pages load Google Analytics. It is not part of the accessible interface, but it is outside our control.
