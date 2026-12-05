@@ -41,7 +41,7 @@ test.describe("layout", { tag: "@desktop-only" }, () => {
 
   test.describe("landscape phone orientation", () => {
     test.use({ viewport: { width: 740, height: 360 } });
-    for (const route of ["/", "/vs-graphify/", "/docs/reference/cli/"]) {
+    for (const route of ["/", "/vs-graphify/", "/benchmarks/"]) {
       test(route, async ({ page }) => {
         await page.goto(route);
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);

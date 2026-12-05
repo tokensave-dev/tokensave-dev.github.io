@@ -13,13 +13,12 @@ This document describes the accessibility goals of the TokenSave website, how th
 | Area | What the site does | Where |
 |---|---|---|
 | Landmarks and structure | `header`/`nav`/`main`/`footer` on every page; one `h1`; no skipped heading levels; unique page titles; `lang="en"` | `src/layouts/SiteLayout.astro` |
-| Headings | Docs pages render exactly one `h1` (the layout adds the title only if the Markdown has no `# Title`) | `DocsLayout.astro` |
-| Bypass blocks | "Skip to main content" link (first tab stop) on all pages; "Skip to article" on docs pages, to bypass the sidebar | `SiteLayout.astro`, `DocsLayout.astro` |
+| Bypass blocks | "Skip to main content" link (first tab stop) on all pages | `SiteLayout.astro` |
 | Focus | 3 px `:focus-visible` outline in `--focus` (#58a6ff: 7.5:1 on `--bg`, 6.9:1 on `--card`); `Highlight` in forced-colours mode | `SiteLayout.astro` |
-| Current location | `aria-current="page"` (exact page) or `"true"` (section) in the main and docs navigation, shown with an underline as well as colour | `SiteLayout.astro`, `DocsLayout.astro` |
+| Current location | `aria-current="page"` (exact page) or `"true"` (section) in the main navigation, shown with an underline as well as colour | `SiteLayout.astro` |
 | Contrast | Dark theme text ≥ 4.5:1; code highlighting uses Shiki `github-dark-default` on `--card` (comments 5.6:1, previously 3.6:1 with `github-dark`) | `astro.config.mjs` |
 | Links | In-text links are underlined, so they are not distinguished by colour alone | `SiteLayout.astro`, `public/vs-assets/style.css` |
-| Tables | Comparison tables use `<th scope="col">` and `<th scope="row">`; every wide table sits in a named, focusable `role="region"` that scrolls horizontally | `src/comparisons/*.html`, `src/lib/accessible-tables.js` |
+| Tables | Comparison tables use `<th scope="col">` and `<th scope="row">`; every wide table sits in a named, focusable `role="region"` that scrolls horizontally | `src/comparisons/*.html` |
 | Code blocks | `pre` blocks are focusable so they can be scrolled with the keyboard; the install snippet is a labelled region | Shiki default, `src/pages/index.astro` |
 | Dynamic content | Counter total and status are `aria-live="polite"`; country flags are a named list of `role="img"` items named via `Intl.DisplayNames` | `src/pages/index.astro` |
 | Motion | `prefers-reduced-motion: reduce` disables all transitions and animations | `SiteLayout.astro` |

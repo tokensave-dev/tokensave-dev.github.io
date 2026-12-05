@@ -15,7 +15,8 @@ const navItems: [string, string, (p: string) => boolean][] = [
   ["/blog/", "Blog", (p) => p.startsWith("/blog/")],
   ["/changelog/", "Changelog", (p) => p.startsWith("/changelog/")],
   ["/community/", "Community", (p) => p.startsWith("/community/")],
-  ["/docs/", "Documentation", (p) => p.startsWith("/docs/")],
+  // Documentation lives on its own site (tokensave-docs repository).
+  ["https://docs.tokensave.dev/", "Documentation", () => false],
 ];
 const currentState = (href: string, inSection: (p: string) => boolean) =>
   href.replace(/\/?$/, "/") === path ? "page" : inSection(path) ? "true" : undefined;
@@ -45,7 +46,7 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
     <footer>
       <p>TokenSave — semantic code intelligence for AI coding agents.</p>
       <nav aria-label="Footer navigation">
-        <a href="/docs/">Documentation</a>
+        <a href="https://docs.tokensave.dev/">Documentation</a>
         <a href="https://github.com/tokensave-dev/tokensave-cli">GitHub</a>
         <a href="/community/">Community</a>
         <a href="/accessibility/">Accessibility</a>
