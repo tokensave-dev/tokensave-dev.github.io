@@ -1,6 +1,6 @@
 # TokenSave Website
 
-The independent Astro product website for [tokensave.dev](https://tokensave.dev/). Technical documentation is temporarily hosted at [/docs/](https://tokensave-dev.github.io/docs/) until the standalone documentation domain is available.
+The independent Astro product website for [tokensave.dev](https://tokensave.dev/). Technical documentation lives at [docs.tokensave.dev](https://docs.tokensave.dev/), built from the [`tokensave-docs`](https://github.com/tokensave-dev/tokensave-docs) repository.
 
 ## Routes
 
@@ -13,7 +13,7 @@ The independent Astro product website for [tokensave.dev](https://tokensave.dev/
 | `/changelog/` | GitHub releases |
 | `/community/` | Support and contribution links |
 | `/accessibility/` | Accessibility statement and how to report barriers |
-| `/docs/*` | Integrated documentation pages |
+| `/docs/*` | Redirects to the equivalent page on [docs.tokensave.dev](https://docs.tokensave.dev/) |
 
 Comparison pages and the logo are migrated from [`aovestdipaperino/tokensave-cloud`](https://github.com/aovestdipaperino/tokensave-cloud), baseline `7d7d1880affe57b9f44702a406289279c6e4cf3a`. See their source and licenses for provenance. The existing Worker, `POST /increment`, Redis, telemetry configuration, and secrets remain owned by `tokensave-cloud`.
 
@@ -41,7 +41,7 @@ For a future cutover, deploy a reviewed commit to a preview first; validate the 
 
 - Check all eight `/vs-*` routes, `/vs`, and their assets at desktop and mobile widths.
 - Test counter success, empty/error response and unavailable Worker states. The website only reads `GET /total` and `GET /countries`; no credentials are used.
-- Confirm every `/docs/*` route renders the equivalent docs page and reciprocal links work.
+- Confirm every `/docs/*` route redirects to the equivalent page on docs.tokensave.dev.
 - Run `npm run test:a11y` and `npm run lighthouse` (see [ACCESSIBILITY.md](ACCESSIBILITY.md)); check keyboard access, reduced motion, contrast, canonical URLs, sitemap and robots output in the generated site.
 - Verify staging HTTPS and the host's rollback path before any production change.
 

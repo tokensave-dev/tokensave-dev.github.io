@@ -3,7 +3,7 @@
 import { test, expect } from "@playwright/test";
 import { stubNetwork } from "./helpers.js";
 
-const pages = ["/", "/vs/", "/vs-serena/", "/vs-graphify/", "/docs/", "/docs/reference/mcp/", "/benchmarks/", "/community/", "/accessibility/", "/404.html"];
+const pages = ["/", "/vs/", "/vs-serena/", "/vs-graphify/", "/benchmarks/", "/community/", "/accessibility/", "/404.html"];
 
 test.beforeEach(async ({ page }) => stubNetwork(page));
 
@@ -19,15 +19,6 @@ test("skip link is the first tab stop, is visible on focus and moves focus to ma
   await page.keyboard.press("Tab");
   // The next tab stop is inside main, not back in the header.
   expect(await page.evaluate(() => document.querySelector("main").contains(document.activeElement))).toBe(true);
-});
-
-test("documentation pages can skip the sidebar navigation", async ({ page }) => {
-  await page.goto("/docs/guides/configuration/");
-  const skip = page.getByRole("link", { name: "Skip to article" });
-  await skip.focus();
-  await expect(skip).toBeInViewport();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#docs-article")).toBeFocused();
 });
 
 for (const route of pages) {
@@ -72,6 +63,4 @@ test("main navigation marks the current page and section", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Benchmarks" })).toHaveAttribute("aria-current", "page");
   await page.goto("/vs-serena/");
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Compare" })).toHaveAttribute("aria-current", "true");
-  await page.goto("/docs/reference/cli/");
-  await expect(page.getByRole("navigation", { name: "Documentation" }).getByRole("link", { name: "CLI" })).toHaveAttribute("aria-current", "page");
 });

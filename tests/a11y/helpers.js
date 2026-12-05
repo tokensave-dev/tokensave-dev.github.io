@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 
@@ -13,7 +13,8 @@ export function publicRoutes() {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path, `${prefix}${name}/`);
-      else if (name === "index.html") routes.push(`/${prefix}`);
+      // Skip the meta-refresh stubs Astro generates for config redirects (old /docs/* URLs).
+      else if (name === "index.html" && !/http-equiv="refresh"/.test(readFileSync(path, "utf8"))) routes.push(`/${prefix}`);
     }
   })("dist", "");
   if (existsSync("dist/404.html")) routes.push("/404.html");
