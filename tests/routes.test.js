@@ -12,10 +12,13 @@ test("legacy comparison hub and all eight public comparison routes are preserved
   }
 });
 
-test("all pages use the shared dark layout and navigation", () => {
+test("all pages use the shared layout, navigation and theme picker", () => {
   const layout = readFileSync("src/layouts/SiteLayout.astro", "utf8");
   assert.match(layout, /color-scheme: dark;/);
-  assert.doesNotMatch(layout, /prefers-color-scheme: light/);
+  assert.match(layout, /:root\[data-theme="light"\] \{ color-scheme: light;/);
+  assert.match(layout, /<ThemeSelect \/>/);
+  const picker = readFileSync("src/components/ThemeSelect.astro", "utf8");
+  for (const value of ["dark", "light", "auto"]) assert.match(picker, new RegExp(`<option value="${value}"`));
   assert.match(layout, /aria-label="Main navigation"/);
   const comparison = readFileSync("src/pages/[comparison].astro", "utf8");
   assert.match(comparison, /<SiteLayout /);

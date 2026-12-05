@@ -64,3 +64,19 @@ test("main navigation marks the current page and section", async ({ page }) => {
   await page.goto("/vs-serena/");
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Compare" })).toHaveAttribute("aria-current", "true");
 });
+
+test("theme picker switches theme and remembers the choice", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  const picker = page.getByRole("combobox", { name: "Select theme" });
+  await expect(picker).toHaveValue("auto");
+  await picker.selectOption("light");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(picker).toHaveValue("light");
+  await picker.selectOption("auto");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+});
