@@ -61,27 +61,27 @@
     </div>
 
     <div class="section">
-      <h2 class="section-title">At a glance</h2>
-      <div class="table-wrap">
+      <h2 id="comparison-table-heading" class="section-title">At a glance</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="comparison-table-heading">
         <table>
           <thead>
-            <tr><th>Dimension</th><th class="ts">TokenSave</th><th class="gf">LeanCTX</th></tr>
+            <tr><th scope="col">Dimension</th><th scope="col" class="ts">TokenSave</th><th scope="col" class="gf">LeanCTX</th></tr>
           </thead>
           <tbody>
-            <tr><td class="dim-label">Implementation</td><td>Rust, single static binary</td><td><strong>Rust, single static binary</strong></td></tr>
-            <tr><td class="dim-label">Runtime deps</td><td>None</td><td><strong>None</strong></td></tr>
-            <tr><td class="dim-label">License</td><td>MIT</td><td>Apache-2.0</td></tr>
-            <tr><td class="dim-label">Adoption</td><td>~640 stars, ~5,400 crates downloads</td><td><strong>~3,800 stars, ~17,600 downloads</strong></td></tr>
-            <tr><td class="dim-label">Centre of gravity</td><td><strong>Symbol-level code graph</strong></td><td><strong>Context runtime for all agent I/O</strong></td></tr>
-            <tr><td class="dim-label">MCP tools</td><td><strong>87</strong></td><td>~56, plus 95+ shell-hook patterns</td></tr>
-            <tr><td class="dim-label">File reads</td><td>Symbol and module API queries</td><td><strong>Mode-aware reads</strong>: full, map, signatures, diff, entropy</td></tr>
-            <tr><td class="dim-label">Shell output</td><td>Out of scope &mdash; pair with <a href="https://github.com/aovestdipaperino/rtk">RTK</a></td><td><strong>95+ compression patterns</strong></td></tr>
-            <tr><td class="dim-label">Search</td><td>FTS5 + graph proximity, deterministic</td><td><strong>Hybrid with embeddings</strong></td></tr>
-            <tr><td class="dim-label">Persistent facts</td><td>Decisions, code areas, FTS recall</td><td><strong>Knowledge facts with categories</strong></td></tr>
-            <tr><td class="dim-label">Portable bundles</td><td>Per-branch DBs</td><td><strong><code>.lctxpkg</code>, SHA-256 stamped</strong></td></tr>
-            <tr><td class="dim-label">Graph depth</td><td><strong>Call edges, type hierarchy, complexity, DSM, Gini, test-risk</strong></td><td>Graph and impact analysis</td></tr>
-            <tr><td class="dim-label">Multi-branch</td><td><strong>Per-branch graphs, cross-branch diff</strong></td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Edit primitives</td><td><strong>4 atomic writers, re-index in place</strong></td><td><span class="none">Read-oriented</span></td></tr>
+            <tr><th scope="row" class="dim-label">Implementation</th><td>Rust, single static binary</td><td><strong>Rust, single static binary</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Runtime deps</th><td>None</td><td><strong>None</strong></td></tr>
+            <tr><th scope="row" class="dim-label">License</th><td>MIT</td><td>Apache-2.0</td></tr>
+            <tr><th scope="row" class="dim-label">Adoption</th><td>~640 stars, ~5,400 crates downloads</td><td><strong>~3,800 stars, ~17,600 downloads</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Centre of gravity</th><td><strong>Symbol-level code graph</strong></td><td><strong>Context runtime for all agent I/O</strong></td></tr>
+            <tr><th scope="row" class="dim-label">MCP tools</th><td><strong>87</strong></td><td>~56, plus 95+ shell-hook patterns</td></tr>
+            <tr><th scope="row" class="dim-label">File reads</th><td>Symbol and module API queries</td><td><strong>Mode-aware reads</strong>: full, map, signatures, diff, entropy</td></tr>
+            <tr><th scope="row" class="dim-label">Shell output</th><td>Out of scope &mdash; pair with <a href="https://github.com/aovestdipaperino/rtk">RTK</a></td><td><strong>95+ compression patterns</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Search</th><td>FTS5 + graph proximity, deterministic</td><td><strong>Hybrid with embeddings</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Persistent facts</th><td>Decisions, code areas, FTS recall</td><td><strong>Knowledge facts with categories</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Portable bundles</th><td>Per-branch DBs</td><td><strong><code>.lctxpkg</code>, SHA-256 stamped</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Graph depth</th><td><strong>Call edges, type hierarchy, complexity, DSM, Gini, test-risk</strong></td><td>Graph and impact analysis</td></tr>
+            <tr><th scope="row" class="dim-label">Multi-branch</th><td><strong>Per-branch graphs, cross-branch diff</strong></td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Edit primitives</th><td><strong>4 atomic writers, re-index in place</strong></td><td><span class="none">Read-oriented</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -89,7 +89,7 @@
 
     <div class="section">
       <h2 class="section-title blue">What LeanCTX does that TokenSave does not</h2>
-      <ul class="points blue">
+      <ul class="points blue" role="list">
         <li><h3>It covers the other half of token spend</h3>TokenSave optimises one thing: the agent reading code. LeanCTX also compresses shell output through 95+ declarative patterns and offers mode-aware file reads — <code>map</code>, <code>signatures</code>, <code>diff</code>, <code>entropy</code> — as a replacement for raw <code>Read</code>. On a real session, Bash results and large-file reads are a large share of the budget, and TokenSave simply does not address them.</li>
         <li><h3>Hybrid search with embeddings</h3>Reciprocal rank fusion over lexical and vector recall. TokenSave's search is FTS5 plus graph proximity, with the <code>keywords</code> argument as a manual workaround for conceptual queries. On "where do we handle retries?", where the code says <code>backoff</code>, LeanCTX wins.</li>
         <li><h3>Persistent knowledge facts</h3>Free-form remembered facts with categories and keys, exportable. TokenSave's session memory is narrower: design decisions and touched code areas.</li>
@@ -100,7 +100,7 @@
 
     <div class="section">
       <h2 class="section-title">What TokenSave does that LeanCTX does not</h2>
-      <ul class="points">
+      <ul class="points" role="list">
         <li><h3>The graph goes deeper</h3>Type hierarchies and inheritance depth, cyclomatic and cognitive complexity, Halstead, maintainability index, CRAP, design-structure matrix, Gini inequality, dependency depth, risk-weighted test gaps, a composite health score, dead code, circular dependencies, god-class detection. LeanCTX does graph and impact analysis; it does not do code health.</li>
         <li><h3>Multi-branch graphs</h3>Per-branch databases created by copying the nearest ancestor and syncing only the diff, with cross-branch search and diff. LeanCTX has no branch model, and this is the clearest functional gap between them.</li>
         <li><h3>Deterministic retrieval</h3>No embedding model means the index is a pure function of your source: index twice, get the same graph, with no model to download, version, or drift. LeanCTX's hybrid search is more capable and less reproducible — a genuine trade, not a win for either side.</li>

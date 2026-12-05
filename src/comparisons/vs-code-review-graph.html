@@ -47,29 +47,29 @@
     </div>
 
     <div class="section">
-      <h2 class="section-title">At a glance</h2>
-      <div class="table-wrap">
+      <h2 id="comparison-table-heading" class="section-title">At a glance</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="comparison-table-heading">
         <table>
           <thead>
-            <tr><th>Dimension</th><th class="ts">TokenSave</th><th class="gf">code-review-graph</th></tr>
+            <tr><th scope="col">Dimension</th><th scope="col" class="ts">TokenSave</th><th scope="col" class="gf">code-review-graph</th></tr>
           </thead>
           <tbody>
-            <tr><td class="dim-label">Implementation</td><td>Rust, single static binary</td><td>Python 3.10+</td></tr>
-            <tr><td class="dim-label">Runtime deps</td><td><strong>None</strong> — OS libraries only</td><td>Python interpreter + tree-sitter bindings</td></tr>
-            <tr><td class="dim-label">License</td><td>MIT</td><td>MIT</td></tr>
-            <tr><td class="dim-label">Adoption</td><td>~640 stars</td><td><strong>~31,500 stars</strong></td></tr>
-            <tr><td class="dim-label">MCP tools</td><td><strong>87</strong></td><td>30</td></tr>
-            <tr><td class="dim-label">Languages</td><td><strong>60</strong></td><td>40+, plus Jupyter/Databricks notebooks</td></tr>
-            <tr><td class="dim-label">Storage</td><td>libSQL, WAL, FTS5, async</td><td>SQLite</td></tr>
-            <tr><td class="dim-label">Multi-repo</td><td><span class="none">One project at a time</span></td><td><strong>Registry + cross-repo search</strong></td></tr>
-            <tr><td class="dim-label">Clustering</td><td>Coupling and DSM analysis</td><td><strong>Leiden communities</strong>, recursive split</td></tr>
-            <tr><td class="dim-label">Execution flows</td><td><span class="none">Call traversal only</span></td><td><strong>Named, criticality-ranked flows</strong></td></tr>
-            <tr><td class="dim-label">Doc generation</td><td><code>doc_coverage</code> measures existing docs</td><td><strong>Wiki generation</strong> from the graph</td></tr>
-            <tr><td class="dim-label">MCP prompts</td><td><span class="none">None</span></td><td><strong>5 templates</strong></td></tr>
-            <tr><td class="dim-label">Framework awareness</td><td>Generic extraction across 60 grammars</td><td><strong>Laravel PSR-4, Spring DI</strong></td></tr>
-            <tr><td class="dim-label">Multi-branch</td><td><strong>Per-branch graphs</strong>, cross-branch diff</td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Edit primitives</td><td><strong>4 atomic writers</strong>, re-index in place</td><td><code>refactor</code> / <code>apply_refactor</code></td></tr>
-            <tr><td class="dim-label">Published benchmarks</td><td><code>tokensave bench</code>, reproducible on your repo</td><td><strong>~63x median reduction, F1 0.69</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Implementation</th><td>Rust, single static binary</td><td>Python 3.10+</td></tr>
+            <tr><th scope="row" class="dim-label">Runtime deps</th><td><strong>None</strong> — OS libraries only</td><td>Python interpreter + tree-sitter bindings</td></tr>
+            <tr><th scope="row" class="dim-label">License</th><td>MIT</td><td>MIT</td></tr>
+            <tr><th scope="row" class="dim-label">Adoption</th><td>~640 stars</td><td><strong>~31,500 stars</strong></td></tr>
+            <tr><th scope="row" class="dim-label">MCP tools</th><td><strong>87</strong></td><td>30</td></tr>
+            <tr><th scope="row" class="dim-label">Languages</th><td><strong>60</strong></td><td>40+, plus Jupyter/Databricks notebooks</td></tr>
+            <tr><th scope="row" class="dim-label">Storage</th><td>libSQL, WAL, FTS5, async</td><td>SQLite</td></tr>
+            <tr><th scope="row" class="dim-label">Multi-repo</th><td><span class="none">One project at a time</span></td><td><strong>Registry + cross-repo search</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Clustering</th><td>Coupling and DSM analysis</td><td><strong>Leiden communities</strong>, recursive split</td></tr>
+            <tr><th scope="row" class="dim-label">Execution flows</th><td><span class="none">Call traversal only</span></td><td><strong>Named, criticality-ranked flows</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Doc generation</th><td><code>doc_coverage</code> measures existing docs</td><td><strong>Wiki generation</strong> from the graph</td></tr>
+            <tr><th scope="row" class="dim-label">MCP prompts</th><td><span class="none">None</span></td><td><strong>5 templates</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Framework awareness</th><td>Generic extraction across 60 grammars</td><td><strong>Laravel PSR-4, Spring DI</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Multi-branch</th><td><strong>Per-branch graphs</strong>, cross-branch diff</td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Edit primitives</th><td><strong>4 atomic writers</strong>, re-index in place</td><td><code>refactor</code> / <code>apply_refactor</code></td></tr>
+            <tr><th scope="row" class="dim-label">Published benchmarks</th><td><code>tokensave bench</code>, reproducible on your repo</td><td><strong>~63x median reduction, F1 0.69</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -77,7 +77,7 @@
 
     <div class="section">
       <h2 class="section-title blue">Where code-review-graph is the better tool</h2>
-      <ul class="points blue">
+      <ul class="points blue" role="list">
         <li><h3>Multi-repository work</h3>A registry of repos and a cross-repo search tool. TokenSave operates on one project at a time — you can point it at another graph root, but there is no single query spanning all of them. If your work is genuinely multi-repo, this is decisive.</li>
         <li><h3>Execution flows</h3>Call chains from entry points, assembled into named flows sorted by weighted criticality. TokenSave has the raw traversal — <code>callers</code>, <code>callees</code>, <code>impact</code>, <code>call_chain</code> — but never assembles them into ranked flows. Their own numbers put flow detection around 33% recall, so treat it as a lead generator rather than ground truth.</li>
         <li><h3>Leiden community detection</h3>Proper clustering of tightly-coupled code, with recursive splitting for large graphs, plus wiki pages generated from the community structure. TokenSave's coupling and DSM analysis gets near this but never names the clusters.</li>
@@ -89,7 +89,7 @@
 
     <div class="section">
       <h2 class="section-title">Where TokenSave is the better tool</h2>
-      <ul class="points">
+      <ul class="points" role="list">
         <li><h3>It can sit in the critical path</h3>A complete TokenSave invocation is about a quarter of a second with no interpreter to start. That is what lets it install a <code>PreToolUse</code> hook that fires on <em>every</em> Agent, Grep and Bash call and redirect symbol-shaped searches into the graph. Pay a Python cold start on every tool call and that design stops being viable — which is why code-review-graph is invoked deliberately rather than reflexively.</li>
         <li><h3>Depth of analysis per symbol</h3>Cyclomatic and cognitive complexity, Halstead metrics, maintainability index, CRAP score, type hierarchies, inheritance depth, recursion detection, dead code, unused imports. code-review-graph's quality surface is essentially <code>find_large_functions</code>.</li>
         <li><h3>Multi-branch and worktrees</h3>Per-branch databases, near-instant to create, with cross-branch search and diff. This is the thing that bites hardest when several agents work in parallel worktrees, and code-review-graph has no answer to it.</li>

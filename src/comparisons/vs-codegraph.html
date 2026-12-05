@@ -51,27 +51,27 @@
     </div>
 
     <div class="section">
-      <h2 class="section-title">At a glance</h2>
-      <div class="table-wrap">
+      <h2 id="comparison-table-heading" class="section-title">At a glance</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="comparison-table-heading">
         <table>
           <thead>
-            <tr><th>Dimension</th><th class="ts">TokenSave</th><th class="gf">CodeGraph</th></tr>
+            <tr><th scope="col">Dimension</th><th scope="col" class="ts">TokenSave</th><th scope="col" class="gf">CodeGraph</th></tr>
           </thead>
           <tbody>
-            <tr><td class="dim-label">Origin</td><td>Rust rewrite of CodeGraph, diverged since</td><td><strong>The original</strong></td></tr>
-            <tr><td class="dim-label">Implementation</td><td>Rust, single static binary</td><td><strong>Rust kernel</strong> + TS tooling, bundled runtime</td></tr>
-            <tr><td class="dim-label">Runtime deps</td><td>None</td><td><strong>None</strong> — bundles its own</td></tr>
-            <tr><td class="dim-label">License</td><td>MIT</td><td>MIT</td></tr>
-            <tr><td class="dim-label">MCP tools</td><td><strong>87</strong></td><td>1 primary (<code>codegraph_explore</code>), others unlisted</td></tr>
-            <tr><td class="dim-label">Languages</td><td><strong>60</strong> across 3 build tiers</td><td>30+</td></tr>
-            <tr><td class="dim-label">Tool philosophy</td><td>Many specialised tools, agent composes them</td><td><strong>One tool that answers everything</strong></td></tr>
-            <tr><td class="dim-label">Semantic search</td><td>Keyword expansion over FTS5, zero-cost</td><td><strong>Local embeddings</strong> (ONNX)</td></tr>
-            <tr><td class="dim-label">Freshness</td><td><strong>On demand</strong> — staleness check per call, work follows queries</td><td>Native OS file watcher — work follows saves</td></tr>
-            <tr><td class="dim-label">Multi-branch</td><td><strong>Per-branch graphs</strong>, cross-branch diff</td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Edit primitives</td><td><strong>4 atomic writers</strong>, re-index in place</td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Health analytics</td><td><strong>Composite score, Gini, DSM, test-risk</strong></td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Agent integrations</td><td><strong>12+</strong>, native config per agent</td><td>Claude Code</td></tr>
-            <tr><td class="dim-label">Visualizer</td><td>Removed in v4.0.1</td><td><strong>Yes</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Origin</th><td>Rust rewrite of CodeGraph, diverged since</td><td><strong>The original</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Implementation</th><td>Rust, single static binary</td><td><strong>Rust kernel</strong> + TS tooling, bundled runtime</td></tr>
+            <tr><th scope="row" class="dim-label">Runtime deps</th><td>None</td><td><strong>None</strong> — bundles its own</td></tr>
+            <tr><th scope="row" class="dim-label">License</th><td>MIT</td><td>MIT</td></tr>
+            <tr><th scope="row" class="dim-label">MCP tools</th><td><strong>87</strong></td><td>1 primary (<code>codegraph_explore</code>), others unlisted</td></tr>
+            <tr><th scope="row" class="dim-label">Languages</th><td><strong>60</strong> across 3 build tiers</td><td>30+</td></tr>
+            <tr><th scope="row" class="dim-label">Tool philosophy</th><td>Many specialised tools, agent composes them</td><td><strong>One tool that answers everything</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Semantic search</th><td>Keyword expansion over FTS5, zero-cost</td><td><strong>Local embeddings</strong> (ONNX)</td></tr>
+            <tr><th scope="row" class="dim-label">Freshness</th><td><strong>On demand</strong> — staleness check per call, work follows queries</td><td>Native OS file watcher — work follows saves</td></tr>
+            <tr><th scope="row" class="dim-label">Multi-branch</th><td><strong>Per-branch graphs</strong>, cross-branch diff</td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Edit primitives</th><td><strong>4 atomic writers</strong>, re-index in place</td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Health analytics</th><td><strong>Composite score, Gini, DSM, test-risk</strong></td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Agent integrations</th><td><strong>12+</strong>, native config per agent</td><td>Claude Code</td></tr>
+            <tr><th scope="row" class="dim-label">Visualizer</th><td>Removed in v4.0.1</td><td><strong>Yes</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -119,7 +119,7 @@
 
     <div class="section">
       <h2 class="section-title blue">Where CodeGraph is the better tool</h2>
-      <ul class="points blue">
+      <ul class="points blue" role="list">
         <li><h3>One tool instead of eighty-seven</h3>CodeGraph deliberately exposes <code>codegraph_explore</code> as its single listed tool: ask a structural question, get source, call paths and blast radius in one call. TokenSave's 87 definitions cost tokens on every request and give the model more ways to choose wrong. <strong>This is the strongest argument against TokenSave's whole design</strong>, and it comes from the project TokenSave forked from.</li>
         <li><h3>Embedding-backed semantic search</h3>CodeGraph runs a local embedding model for conceptual recall. TokenSave's answer is agent-driven keyword expansion — free and deterministic, but genuinely weaker when the query shares no vocabulary with the code.</li>
         <li><h3>A graph visualizer</h3>CodeGraph ships one. TokenSave removed its own in v4.0.1 to cut scope. For a human trying to understand an unfamiliar repo rather than an agent querying it, that is a real loss.</li>
@@ -128,7 +128,7 @@
 
     <div class="section">
       <h2 class="section-title">Where TokenSave is the better tool</h2>
-      <ul class="points">
+      <ul class="points" role="list">
         <li><h3>Depth of the query surface</h3>One general tool answers general questions. "What breaks if I rename this?", "which tests cover this symbol?", "where is the dependency structure circular?" and "what is the risk-weighted test gap?" are different questions with different answers, and TokenSave has a purpose-built tool for each.</li>
         <li><h3>Multi-branch graphs</h3>Per-branch databases built by copying the nearest ancestor and syncing only the diff, plus cross-branch search and diff without switching your checkout. CodeGraph indexes the current checkout only.</li>
         <li><h3>It can write</h3>Four atomic edit primitives that re-index in place, so the graph stays true after the agent changes code. CodeGraph is read-only.</li>

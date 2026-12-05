@@ -1,0 +1,38 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+const reportUrl = "https://github.com/tokensave-dev/tokensave-dev.github.io/issues/new?labels=accessibility&title=Accessibility%3A%20";
+---
+<SiteLayout title="Accessibility statement | TokenSave" description="How the TokenSave website approaches accessibility, what has been tested, known limitations and how to report a barrier.">
+  <h1>Accessibility statement</h1>
+  <p>We want everyone to be able to use the TokenSave website, including people who use a keyboard, a screen reader, magnification, high-contrast modes or reduced motion.</p>
+
+  <h2>Our target</h2>
+  <p>We aim to meet the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a> at Level AA. The site is <strong>partially conformant</strong>: we have addressed the issues we found, but we have not had an independent audit, and the limitations below remain.</p>
+
+  <h2>What we do</h2>
+  <ul>
+    <li>Semantic landmarks, a logical heading structure and a skip link on every page.</li>
+    <li>All links and controls work with a keyboard and show a visible focus indicator.</li>
+    <li>Text, code highlighting and interface elements are checked against WCAG contrast requirements in the site's dark theme.</li>
+    <li>Wide tables and code blocks scroll inside labelled regions that can be reached with the keyboard, so pages reflow at 320 CSS pixels.</li>
+    <li>Non-essential transitions are switched off when your system asks for reduced motion.</li>
+    <li>Live updates, such as the community counter, are announced to screen readers.</li>
+  </ul>
+
+  <h2>How we test</h2>
+  <p>Every pull request runs automated axe-core checks with Playwright on every public page, at desktop and mobile sizes, with keyboard, reflow and reduced-motion checks. We also run Lighthouse accessibility audits. Automated tools find only some problems, so we also test by hand with the keyboard. See <a href="https://github.com/tokensave-dev/tokensave-dev.github.io/blob/main/ACCESSIBILITY.md">ACCESSIBILITY.md</a> for details.</p>
+
+  <h2>Known limitations</h2>
+  <ul>
+    <li>The site has only a dark theme. It does not switch to a light theme when your system prefers one; the dark theme is designed to meet contrast requirements by itself.</li>
+    <li>Country flags in the community counter are emoji. Their names come from your browser and may not be read the same way by all screen readers.</li>
+    <li>Comparison pages contain wide tables. On small screens you scroll these sideways inside the table area.</li>
+    <li>We have not yet tested systematically with every screen reader and browser combination.</li>
+    <li>Reporting an issue currently requires a GitHub account.</li>
+  </ul>
+
+  <h2>Report a barrier</h2>
+  <p>If something on this site does not work for you, please <a href={reportUrl}>open an accessibility issue on GitHub</a>. Tell us the page address, what you tried to do, and the browser and assistive technology you use. Issues with the <code>accessibility</code> label are prioritised.</p>
+
+  <p><small>Last reviewed: December 2026.</small></p>
+</SiteLayout>

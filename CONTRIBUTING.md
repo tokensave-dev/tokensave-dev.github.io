@@ -3,7 +3,7 @@
 - Keep this repository focused on product and editorial pages; technical guides belong in `tokensave-docs`.
 - Confirm version-specific claims against a released CLI and include benchmark sources and methodology.
 - Use semantic HTML, keyboard-accessible controls, responsive layouts and reduced-motion-safe effects.
-- Run `npm ci`, `npm run check`, `npm run links` and `npm run build`.
+- Run `npm ci`, `npm run check`, `npm run links`, `npm run build` and `npm run test:a11y`. Follow the accessibility guidelines in [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - Changes to the counter must remain read-only: only public `GET /total` and `GET /countries` endpoints are used here. Backend writes and secrets remain in `tokensave-cloud`.
 - Do not change production DNS, domain claims or hosting settings in a pull request.
 
