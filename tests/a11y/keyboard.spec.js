@@ -65,18 +65,25 @@ test("main navigation marks the current page and section", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Compare" })).toHaveAttribute("aria-current", "true");
 });
 
-test("theme picker switches theme and remembers the choice", async ({ page }) => {
+test("theme toggle follows the system theme until a choice is made", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "dark");
-  const picker = page.getByRole("combobox", { name: "Select theme" });
-  await expect(picker).toHaveValue("auto");
-  await picker.selectOption("light");
+  // Sun icon in the dark theme: the button switches to light.
+  const toggle = page.getByRole("button", { name: "Switch to light theme" });
+  await expect(page.locator(".theme-toggle-sun")).toBeVisible();
+  await expect(page.locator(".theme-toggle-moon")).toBeHidden();
+  await toggle.click();
   await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".theme-toggle-moon")).toBeVisible();
+  // The choice survives a reload and overrides the system theme.
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "light");
-  await expect(picker).toHaveValue("light");
-  await picker.selectOption("auto");
+  // Switching back to the system theme clears the saved choice, so the page follows the system again.
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(html).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => localStorage.getItem("tokensave-theme"))).toBeNull();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).toHaveAttribute("data-theme", "light");
 });
