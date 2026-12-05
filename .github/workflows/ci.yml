@@ -24,3 +24,30 @@ jobs:
       - run: npm run links
       - run: npm run check
       - run: npm run build
+
+  accessibility:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_DEPLOY_CONTEXT: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      # Fails on any critical or serious axe-core violation, keyboard,
+      # reflow, text-spacing or reduced-motion regression. See ACCESSIBILITY.md.
+      - run: npm run test:a11y
+      # Fails unless every audited page scores 100 for accessibility.
+      - run: npm run lighthouse
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-reports
+          path: |
+            playwright-report/
+            .lighthouseci/
+          retention-days: 14

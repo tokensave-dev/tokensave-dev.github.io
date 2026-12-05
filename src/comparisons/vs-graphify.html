@@ -62,84 +62,84 @@
     </div>
 
     <div class="section">
-      <h2 class="section-title">At a glance</h2>
-      <div class="table-wrap">
+      <h2 id="comparison-table-heading" class="section-title">At a glance</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="comparison-table-heading">
         <table>
           <thead>
             <tr>
-              <th>Dimension</th>
-              <th class="ts">TokenSave</th>
-              <th class="gf">Graphify</th>
+              <th scope="col">Dimension</th>
+              <th scope="col" class="ts">TokenSave</th>
+              <th scope="col" class="gf">Graphify</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="dim-label">Implementation</td>
+              <th scope="row" class="dim-label">Implementation</th>
               <td><strong>Rust</strong>, single static binary</td>
               <td>Python (<code>uv tool install graphifyy</code>)</td>
             </tr>
             <tr>
-              <td class="dim-label">Runtime deps</td>
+              <th scope="row" class="dim-label">Runtime deps</th>
               <td><strong>None</strong> — OS libraries only</td>
               <td>Python interpreter + dependency tree</td>
             </tr>
             <tr>
-              <td class="dim-label">License</td>
+              <th scope="row" class="dim-label">License</th>
               <td>MIT</td>
               <td>Apache 2.0</td>
             </tr>
             <tr>
-              <td class="dim-label">MCP tools</td>
+              <th scope="row" class="dim-label">MCP tools</th>
               <td><strong>87</strong> (86 without <code>ast-grep</code>)</td>
               <td>10</td>
             </tr>
             <tr>
-              <td class="dim-label">Languages</td>
+              <th scope="row" class="dim-label">Languages</th>
               <td><strong>60</strong> across 3 build tiers</td>
               <td>36</td>
             </tr>
             <tr>
-              <td class="dim-label">Graph scope</td>
+              <th scope="row" class="dim-label">Graph scope</th>
               <td>Code (+ Markdown structure)</td>
               <td><strong>Code, docs, SQL schemas, configs, PDFs</strong></td>
             </tr>
             <tr>
-              <td class="dim-label">LLM at index time</td>
+              <th scope="row" class="dim-label">LLM at index time</th>
               <td><strong>Never</strong> — graph is a pure function of source</td>
               <td>Yes, for INFERRED edges and community naming</td>
             </tr>
             <tr>
-              <td class="dim-label">Edge semantics</td>
+              <th scope="row" class="dim-label">Edge semantics</th>
               <td>Deterministic; ambiguity reported by a dedicated tool</td>
               <td><strong>Provenance-tagged inline</strong>: EXTRACTED / INFERRED / AMBIGUOUS</td>
             </tr>
             <tr>
-              <td class="dim-label">Retrieval control</td>
+              <th scope="row" class="dim-label">Retrieval control</th>
               <td>Node, file and line caps</td>
               <td><strong>First-class token budget</strong> on BFS/DFS traversal</td>
             </tr>
             <tr>
-              <td class="dim-label">Analytics</td>
+              <th scope="row" class="dim-label">Analytics</th>
               <td>Health score, Gini, DSM, hotspots, coupling, dead code, test-risk</td>
               <td>Communities, god_nodes, shortest_path, graph_stats</td>
             </tr>
             <tr>
-              <td class="dim-label">Write path</td>
+              <th scope="row" class="dim-label">Write path</th>
               <td><strong>Atomic edit primitives</strong>, re-index in place</td>
               <td><span class="none">Read-only</span></td>
             </tr>
             <tr>
-              <td class="dim-label">Branches</td>
+              <th scope="row" class="dim-label">Branches</th>
               <td><strong>Per-branch graphs</strong>, cross-branch diff and search</td>
               <td><span class="none">Not offered</span></td>
             </tr>
             <tr>
-              <td class="dim-label">PR tooling</td>
+              <th scope="row" class="dim-label">PR tooling</th>
               <td><code>pr_context</code>, <code>diff_context</code></td>
               <td><strong>PR triage</strong> with CI status and blast radius</td>
             </tr>
             <tr>
-              <td class="dim-label">Business model</td>
+              <th scope="row" class="dim-label">Business model</th>
               <td><strong>None</strong> — fully local, unmetered</td>
               <td>OSS engine + hosted Pro / Teams / Enterprise</td>
             </tr>
@@ -175,7 +175,7 @@
         </p>
       </div>
 
-      <pre><span class="c">$ otool -L $(which tokensave)</span>
+      <pre tabindex="0"><span class="c">$ otool -L $(which tokensave)</span>
   /System/Library/Frameworks/IOKit.framework/…/IOKit
   /System/Library/Frameworks/Security.framework/…/Security
   /System/Library/Frameworks/CoreFoundation.framework/…/CoreFoundation
@@ -214,7 +214,7 @@
           things TokenSave should arguably copy.
         </p>
       </div>
-      <ul class="points blue">
+      <ul class="points blue" role="list">
         <li>
           <h3>Non-code nodes</h3>
           Graphify ingests documentation, SQL schemas, config files and PDFs alongside source, so it can link a
@@ -249,7 +249,7 @@
 
     <div class="section">
       <h2 class="section-title">Where TokenSave is the better tool</h2>
-      <ul class="points">
+      <ul class="points" role="list">
         <li>
           <h3>No model in the indexing path</h3>
           Graphify's INFERRED edges require an LLM, which means cost, nondeterminism, and a rebuild that is not

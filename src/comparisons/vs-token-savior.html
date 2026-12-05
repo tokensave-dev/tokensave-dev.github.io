@@ -72,28 +72,28 @@
     </div>
 
     <div class="section">
-      <h2 class="section-title">At a glance</h2>
-      <div class="table-wrap">
+      <h2 id="comparison-table-heading" class="section-title">At a glance</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="comparison-table-heading">
         <table>
           <thead>
-            <tr><th>Dimension</th><th class="ts">TokenSave</th><th class="gf">token-savior</th></tr>
+            <tr><th scope="col">Dimension</th><th scope="col" class="ts">TokenSave</th><th scope="col" class="gf">token-savior</th></tr>
           </thead>
           <tbody>
-            <tr><td class="dim-label">Implementation</td><td>Rust + libSQL + tree-sitter</td><td>Python 3.11+, in-memory dict</td></tr>
-            <tr><td class="dim-label">License</td><td>MIT</td><td>MIT</td></tr>
-            <tr><td class="dim-label">Parsing strategy</td><td><strong>tree-sitter ASTs</strong>, full type and scope info</td><td>Hand-written regex annotators</td></tr>
-            <tr><td class="dim-label">Languages</td><td><strong>60</strong></td><td>7, plus 8 config formats</td></tr>
-            <tr><td class="dim-label">MCP tools</td><td><strong>87</strong></td><td>68 full, 15 in the default optimised mode</td></tr>
-            <tr><td class="dim-label">Edge kinds</td><td><strong>calls, uses, implements, extends, annotates, derives, receives</strong></td><td>Name-occurrence level</td></tr>
-            <tr><td class="dim-label">Health analytics</td><td><strong>11 dedicated tools</strong></td><td>2 (dead code, complexity)</td></tr>
-            <tr><td class="dim-label">Shell-output compaction</td><td>Out of scope &mdash; pair with <a href="https://github.com/aovestdipaperino/rtk">RTK</a></td><td><strong>Yes, 34 compactors</strong></td></tr>
-            <tr><td class="dim-label">Config / Docker linting</td><td><span class="none">No</span></td><td><strong>Yes</strong></td></tr>
-            <tr><td class="dim-label">Branch awareness</td><td><strong>Per-branch DBs</strong></td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Index freshness</td><td><strong>Staleness check per call + catch-up sync</strong></td><td><span class="none">No automatic refresh</span></td></tr>
-            <tr><td class="dim-label">Cold index (FastAPI)</td><td><strong>2.15 s</strong></td><td>6.21 s</td></tr>
-            <tr><td class="dim-label">Impact analysis (FastAPI)</td><td><strong>0.57 ms</strong></td><td>24.4 ms</td></tr>
-            <tr><td class="dim-label">tsbench score</td><td>184 / 192</td><td><strong>188 / 192</strong></td></tr>
-            <tr><td class="dim-label">tsbench tokens/task</td><td><strong>695</strong></td><td>3,395</td></tr>
+            <tr><th scope="row" class="dim-label">Implementation</th><td>Rust + libSQL + tree-sitter</td><td>Python 3.11+, in-memory dict</td></tr>
+            <tr><th scope="row" class="dim-label">License</th><td>MIT</td><td>MIT</td></tr>
+            <tr><th scope="row" class="dim-label">Parsing strategy</th><td><strong>tree-sitter ASTs</strong>, full type and scope info</td><td>Hand-written regex annotators</td></tr>
+            <tr><th scope="row" class="dim-label">Languages</th><td><strong>60</strong></td><td>7, plus 8 config formats</td></tr>
+            <tr><th scope="row" class="dim-label">MCP tools</th><td><strong>87</strong></td><td>68 full, 15 in the default optimised mode</td></tr>
+            <tr><th scope="row" class="dim-label">Edge kinds</th><td><strong>calls, uses, implements, extends, annotates, derives, receives</strong></td><td>Name-occurrence level</td></tr>
+            <tr><th scope="row" class="dim-label">Health analytics</th><td><strong>11 dedicated tools</strong></td><td>2 (dead code, complexity)</td></tr>
+            <tr><th scope="row" class="dim-label">Shell-output compaction</th><td>Out of scope &mdash; pair with <a href="https://github.com/aovestdipaperino/rtk">RTK</a></td><td><strong>Yes, 34 compactors</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Config / Docker linting</th><td><span class="none">No</span></td><td><strong>Yes</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Branch awareness</th><td><strong>Per-branch DBs</strong></td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Index freshness</th><td><strong>Staleness check per call + catch-up sync</strong></td><td><span class="none">No automatic refresh</span></td></tr>
+            <tr><th scope="row" class="dim-label">Cold index (FastAPI)</th><td><strong>2.15 s</strong></td><td>6.21 s</td></tr>
+            <tr><th scope="row" class="dim-label">Impact analysis (FastAPI)</th><td><strong>0.57 ms</strong></td><td>24.4 ms</td></tr>
+            <tr><th scope="row" class="dim-label">tsbench score</th><td>184 / 192</td><td><strong>188 / 192</strong></td></tr>
+            <tr><th scope="row" class="dim-label">tsbench tokens/task</th><td><strong>695</strong></td><td>3,395</td></tr>
           </tbody>
         </table>
       </div>
@@ -101,7 +101,7 @@
 
     <div class="section">
       <h2 class="section-title blue">Where token-savior is the better tool</h2>
-      <ul class="points blue">
+      <ul class="points blue" role="list">
         <li><h3>A higher benchmark score</h3>188/192 against 184/192 on the 96-task agent benchmark. Four tasks is four tasks.</li>
         <li><h3>Shell-output compaction</h3>34 compactors for the output of <code>git</code>, <code>cargo</code>, <code>npm</code>, <code>docker</code> and friends. This addresses the <em>other</em> half of agent token spend — Bash results — which TokenSave treats as out of scope entirely.</li>
         <li><h3>Config and Dockerfile analysis</h3><code>analyze_config</code> and <code>analyze_docker</code> find duplicate keys, committed secrets and orphaned settings across TOML, JSON, YAML, XML, INI, HCL, <code>.env</code> and Dockerfiles. TokenSave parses some of these as languages but has no linting layer over them.</li>
@@ -112,7 +112,7 @@
 
     <div class="section">
       <h2 class="section-title">Where TokenSave is the better tool</h2>
-      <ul class="points">
+      <ul class="points" role="list">
         <li><h3>ASTs carry information regex cannot</h3>Regex finds declarations and import sites. It cannot tell you which <code>impl</code> block a Rust method belongs to or which interface a TypeScript class implements, because that requires scope. TokenSave recovers <code>implements</code>, <code>extends</code>, <code>type_of</code>, <code>annotates</code>, <code>returns</code> and <code>receives</code> edges from the tree.</li>
         <li><h3>60 languages against 7</h3>On the seven languages both cover, token-savior gets outlines quickly. Outside them it has nothing, while TokenSave has 53 more grammars including deep extractors for Nix, Protobuf, COBOL, Fortran and shaders.</li>
         <li><h3>Roughly 3x faster to index, ~40x faster on impact</h3>2.15 s against 6.21 s cold on FastAPI; 0.57 ms against 24.4 ms for impact analysis. An in-memory Python dict has to be rebuilt; an indexed libSQL database does not.</li>

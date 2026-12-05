@@ -59,25 +59,25 @@
     </div>
 
     <div class="section">
-      <h2 class="section-title">At a glance</h2>
-      <div class="table-wrap">
+      <h2 id="comparison-table-heading" class="section-title">At a glance</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="comparison-table-heading">
         <table>
           <thead>
-            <tr><th>Dimension</th><th class="ts">TokenSave</th><th class="gf">GrapeRoot</th></tr>
+            <tr><th scope="col">Dimension</th><th scope="col" class="ts">TokenSave</th><th scope="col" class="gf">GrapeRoot</th></tr>
           </thead>
           <tbody>
-            <tr><td class="dim-label">Model</td><td>Agent queries the graph on demand</td><td><strong>Files pre-loaded into the prompt</strong></td></tr>
-            <tr><td class="dim-label">Implementation</td><td>Rust, single static binary</td><td>Python 3.10+ <strong>and</strong> Node.js 18+</td></tr>
-            <tr><td class="dim-label">Runtime deps</td><td><strong>None</strong></td><td>Two runtimes, ~80&nbsp;MB+</td></tr>
-            <tr><td class="dim-label">License</td><td>MIT, auditable end to end</td><td>Apache-2.0 launcher, <strong>proprietary core</strong></td></tr>
-            <tr><td class="dim-label">Unit of analysis</td><td><strong>Symbol</strong> — functions, fields, call edges</td><td>File, plus symbols and imports</td></tr>
-            <tr><td class="dim-label">Call graph</td><td><strong>Full inter-procedural</strong></td><td>File-level neighbours</td></tr>
-            <tr><td class="dim-label">MCP tools</td><td><strong>87</strong></td><td>3 graph tools, prefill is the main path</td></tr>
-            <tr><td class="dim-label">Languages</td><td><strong>60</strong></td><td>12</td></tr>
-            <tr><td class="dim-label">Storage</td><td>libSQL with FTS5 and indexed lookups</td><td>JSON files — every lookup is a full scan</td></tr>
-            <tr><td class="dim-label">Exploration turns</td><td>Agent spends a call to ask</td><td><strong>Zero — context arrives pre-loaded</strong></td></tr>
-            <tr><td class="dim-label">Multi-branch</td><td><strong>Yes, opt-in</strong></td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Privacy</td><td>Anonymous token count, documented opt-out</td><td>Persistent install ID sent on launch</td></tr>
+            <tr><th scope="row" class="dim-label">Model</th><td>Agent queries the graph on demand</td><td><strong>Files pre-loaded into the prompt</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Implementation</th><td>Rust, single static binary</td><td>Python 3.10+ <strong>and</strong> Node.js 18+</td></tr>
+            <tr><th scope="row" class="dim-label">Runtime deps</th><td><strong>None</strong></td><td>Two runtimes, ~80&nbsp;MB+</td></tr>
+            <tr><th scope="row" class="dim-label">License</th><td>MIT, auditable end to end</td><td>Apache-2.0 launcher, <strong>proprietary core</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Unit of analysis</th><td><strong>Symbol</strong> — functions, fields, call edges</td><td>File, plus symbols and imports</td></tr>
+            <tr><th scope="row" class="dim-label">Call graph</th><td><strong>Full inter-procedural</strong></td><td>File-level neighbours</td></tr>
+            <tr><th scope="row" class="dim-label">MCP tools</th><td><strong>87</strong></td><td>3 graph tools, prefill is the main path</td></tr>
+            <tr><th scope="row" class="dim-label">Languages</th><td><strong>60</strong></td><td>12</td></tr>
+            <tr><th scope="row" class="dim-label">Storage</th><td>libSQL with FTS5 and indexed lookups</td><td>JSON files — every lookup is a full scan</td></tr>
+            <tr><th scope="row" class="dim-label">Exploration turns</th><td>Agent spends a call to ask</td><td><strong>Zero — context arrives pre-loaded</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Multi-branch</th><td><strong>Yes, opt-in</strong></td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Privacy</th><td>Anonymous token count, documented opt-out</td><td>Persistent install ID sent on launch</td></tr>
           </tbody>
         </table>
       </div>
@@ -85,7 +85,7 @@
 
     <div class="section">
       <h2 class="section-title blue">Where GrapeRoot is the better tool</h2>
-      <ul class="points blue">
+      <ul class="points blue" role="list">
         <li><h3>Zero exploration turns</h3>This is a real advantage and worth stating without hedging. Every TokenSave query is a round trip: the agent decides to ask, calls a tool, waits, reads. GrapeRoot pays that cost once, up front, outside the conversation. On a task where the relevant files are predictable, prefill is simply fewer turns.</li>
         <li><h3>It works when the agent chooses badly</h3>TokenSave's value is contingent on the agent actually calling it and calling the right tool — which is precisely why TokenSave has to install hooks that block Explore agents and redirect greps. GrapeRoot needs no such enforcement, because the agent was never given the choice.</li>
         <li><h3>Compounding savings across a session</h3>Because context is assembled before the prompt, savings accrue over a whole session rather than per call.</li>
@@ -95,7 +95,7 @@
 
     <div class="section">
       <h2 class="section-title">Where TokenSave is the better tool</h2>
-      <ul class="points">
+      <ul class="points" role="list">
         <li><h3>You can read all of it</h3>TokenSave is MIT-licensed Rust you can audit, fork and patch. GrapeRoot's launcher scripts are Apache-2.0, but the engine that actually consumes your code — the <code>graperoot</code> package — is proprietary and published as a closed binary. You cannot see what it does with your code graph. For some organisations that ends the evaluation on its own.</li>
         <li><h3>Symbol level, not file level</h3>"Who calls this function?" and "what breaks if I change this struct?" are questions a file-level neighbour graph cannot answer at all. TokenSave answers them from indexed call edges.</li>
         <li><h3>Indexed storage</h3>libSQL with FTS5, WAL-mode concurrent reads and O(1) lookups, against JSON files that must be scanned in full for every query. The gap widens with repo size.</li>

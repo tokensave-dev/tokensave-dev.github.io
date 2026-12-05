@@ -4,3 +4,6 @@ dist/
 .DS_Store
 
 .tokensave/
+test-results/
+playwright-report/
+.lighthouseci/

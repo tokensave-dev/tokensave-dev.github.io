@@ -19,6 +19,12 @@
 a { color: var(--green); text-decoration: none; transition: color 0.2s; }
 a:hover { color: #56d364; }
 
+/* Links must not rely on colour alone (WCAG 1.4.1); cards are whole-block links. */
+a:not(.vs-card) { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Long identifiers in inline code must wrap at 320 px (WCAG 1.4.10). */
+code { overflow-wrap: anywhere; }
+
 code { font-size: 0.95em; color: var(--text); }
 
 /* ── Topbar ─────────────────────────────────────── */
@@ -122,7 +128,10 @@ thead th {
 thead th.ts { color: var(--green); }
 thead th.gf { color: var(--blue); }
 
-tbody td {
+tbody td,
+tbody th {
+  text-align: left;
+  font-weight: inherit;
   padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--text-dim);
@@ -130,10 +139,12 @@ tbody td {
   line-height: 1.6;
 }
 
-tbody tr:last-child td { border-bottom: none; }
-tbody tr:hover td { background: rgba(255, 255, 255, 0.015); }
+tbody tr:last-child td,
+tbody tr:last-child th { border-bottom: none; }
+tbody tr:hover td,
+tbody tr:hover th { background: rgba(255, 255, 255, 0.015); }
 
-tbody td.dim-label { color: var(--text); font-weight: 600; white-space: nowrap; }
+tbody .dim-label { color: var(--text); font-weight: 600; white-space: nowrap; }
 tbody td strong { color: var(--text); font-weight: 600; }
 
 .none { color: var(--text-dimmer); }
@@ -259,6 +270,10 @@ pre .g { color: var(--green); }
   .metrics { grid-template-columns: 1fr; }
   .verdict { grid-template-columns: 1fr; }
   .vs-grid { grid-template-columns: 1fr; }
+
+  /* Keep the smallest labels legible on phones. */
+  .topbar, .stamp, thead th, .metric .label, .metric .sub, .vs-card .kind, .footnotes, pre { font-size: 0.75rem; }
+  table, .vs-card p, .verdict-card p, .callout, .points li, .prose p { font-size: 0.8rem; }
 }
 
 }
