@@ -1,0 +1,92 @@
+---
+// Dark / Light / Auto theme picker. Mirrors Starlight's ThemeSelect so the
+// website and docs.tokensave.dev share the same control and behaviour.
+// The initial theme is applied before first paint by the inline script in SiteLayout.
+const icons = {
+  dark: "M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z",
+  light: "M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z",
+  auto: "M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z",
+};
+const caret = "M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z";
+---
+
+<theme-select>
+  <label>
+    <span class="visually-hidden">Select theme</span>
+    <span class="icon label-icon">
+      {Object.entries(icons).map(([value, d]) => (
+        <svg class={`theme-icon-${value}`} aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d={d} /></svg>
+      ))}
+    </span>
+    <select autocomplete="off">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="auto" selected>Auto</option>
+    </select>
+    <svg class="icon caret" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d={caret} /></svg>
+  </label>
+</theme-select>
+
+<script is:inline>
+  // Sync the select with the stored preference before it is painted.
+  (() => {
+    let theme;
+    try { theme = localStorage.getItem("tokensave-theme"); } catch {}
+    if (theme) document.querySelectorAll("theme-select select").forEach((s) => { s.value = theme; });
+  })();
+</script>
+
+<script>
+  type Theme = "auto" | "dark" | "light";
+  const storageKey = "tokensave-theme";
+  const parseTheme = (theme: unknown): Theme => (theme === "dark" || theme === "light" ? theme : "auto");
+  const loadTheme = (): Theme => {
+    try { return parseTheme(localStorage.getItem(storageKey)); } catch { return "auto"; }
+  };
+  const storeTheme = (theme: Theme) => {
+    try { localStorage.setItem(storageKey, theme === "auto" ? "" : theme); } catch {}
+  };
+  const preferred = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+
+  function onThemeChange(theme: Theme) {
+    document.querySelectorAll<HTMLSelectElement>("theme-select select").forEach((s) => { s.value = theme; });
+    document.documentElement.dataset.theme = theme === "auto" ? preferred() : theme;
+    storeTheme(theme);
+  }
+
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+    if (loadTheme() === "auto") onThemeChange("auto");
+  });
+
+  class ThemeSelect extends HTMLElement {
+    constructor() {
+      super();
+      onThemeChange(loadTheme());
+      this.querySelector("select")?.addEventListener("change", (e) => {
+        if (e.currentTarget instanceof HTMLSelectElement) onThemeChange(parseTheme(e.currentTarget.value));
+      });
+    }
+  }
+  customElements.define("theme-select", ThemeSelect);
+</script>
+
+<style>
+  theme-select { display: block }
+  label { --label-icon-size: .875rem; --caret-size: 1.25rem; --inline-padding: .5rem; position: relative; display: flex; align-items: center; gap: .25rem; color: var(--muted) }
+  label:hover { color: var(--text) }
+  .icon { display: flex; position: absolute; pointer-events: none }
+  .icon svg, svg.icon { width: 1em; height: 1em }
+  .label-icon { font-size: var(--label-icon-size); inset-inline-start: 0 }
+  .caret { font-size: var(--caret-size); inset-inline-end: 0 }
+  select {
+    border: 0; padding-block: .625rem;
+    padding-inline: calc(var(--label-icon-size) + var(--inline-padding) + .25rem) calc(var(--caret-size) + var(--inline-padding) + .25rem);
+    margin-inline: calc(var(--inline-padding) * -1);
+    width: calc(6.25em + var(--inline-padding) * 2);
+    background-color: transparent; color: inherit; font: inherit; font-size: .875rem; cursor: pointer; appearance: none; text-overflow: ellipsis;
+  }
+  option { background-color: var(--card); color: var(--text) }
+  theme-select:has([value="dark"]:not(:checked)) .theme-icon-dark,
+  theme-select:has([value="light"]:not(:checked)) .theme-icon-light,
+  theme-select:has([value="auto"]:not(:checked)) .theme-icon-auto { display: none }
+</style>
