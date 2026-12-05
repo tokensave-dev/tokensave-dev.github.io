@@ -36,3 +36,15 @@ If a tokensave tool could answer a question natively but does not, suggest the u
 
 
 <!-- tokensave rules end -->
+
+## Accessibility checklist
+
+This site targets WCAG 2.2 AA (see `ACCESSIBILITY.md`). Before opening a pull request that touches pages, layouts or styles:
+
+- [ ] Native semantics first: `a` navigates, `button` acts, real headings, lists and `th`. One `h1` per page, no skipped heading levels. ARIA only when nothing native fits.
+- [ ] Every interactive element works with the keyboard, has a visible focus indicator (do not remove the `:focus-visible` outline) and has an accessible name that includes its visible label.
+- [ ] Text contrast is ≥ 4.5:1 (large text ≥ 3:1) and UI boundaries are ≥ 3:1 against `--bg` and `--card`. Links in text are underlined, not colour-only.
+- [ ] Informative images have `alt` text; decorative images and icons use `alt=""` or `aria-hidden="true"`.
+- [ ] Horizontally scrolling content (tables, code) is focusable and, unless it is a `pre`, is a named `role="region"`. No page scrolls sideways at 320 px.
+- [ ] Motion is disabled under `prefers-reduced-motion`. Async updates (counter, copy feedback, errors) use a polite live region.
+- [ ] `npm run build && npm run test:a11y` passes. Never silence axe rules or lower the Lighthouse threshold to pass CI; document justified exceptions in `ACCESSIBILITY.md`.

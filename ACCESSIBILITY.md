@@ -1,0 +1,90 @@
+# Accessibility
+
+This document describes the accessibility goals of the TokenSave website, how they are tested, and what contributors need to preserve. The public statement is at [`/accessibility/`](https://tokensave.dev/accessibility/) (source: `src/pages/accessibility/index.astro`).
+
+## Objectives and target
+
+- **Target:** [WCAG 2.2](https://www.w3.org/TR/WCAG22/) Level AA on every public page.
+- **Status:** partially conformant. Automated checks pass and the issues found in the December 2026 audit are fixed, but there has been no independent audit and no systematic screen-reader test matrix (see [Known limitations](#known-limitations)). Do not describe the site as "fully WCAG compliant".
+- **Non-goals:** the site must keep its existing visual identity: a dark, monospace, GitHub-palette design.
+
+## Supported features
+
+| Area | What the site does | Where |
+|---|---|---|
+| Landmarks and structure | `header`/`nav`/`main`/`footer` on every page; one `h1`; no skipped heading levels; unique page titles; `lang="en"` | `src/layouts/SiteLayout.astro` |
+| Headings | Docs pages render exactly one `h1` (the layout adds the title only if the Markdown has no `# Title`) | `DocsLayout.astro` |
+| Bypass blocks | "Skip to main content" link (first tab stop) on all pages; "Skip to article" on docs pages, to bypass the sidebar | `SiteLayout.astro`, `DocsLayout.astro` |
+| Focus | 3 px `:focus-visible` outline in `--focus` (#58a6ff: 7.5:1 on `--bg`, 6.9:1 on `--card`); `Highlight` in forced-colours mode | `SiteLayout.astro` |
+| Current location | `aria-current="page"` (exact page) or `"true"` (section) in the main and docs navigation, shown with an underline as well as colour | `SiteLayout.astro`, `DocsLayout.astro` |
+| Contrast | Dark theme text ≥ 4.5:1; code highlighting uses Shiki `github-dark-default` on `--card` (comments 5.6:1, previously 3.6:1 with `github-dark`) | `astro.config.mjs` |
+| Links | In-text links are underlined, so they are not distinguished by colour alone | `SiteLayout.astro`, `public/vs-assets/style.css` |
+| Tables | Comparison tables use `<th scope="col">` and `<th scope="row">`; every wide table sits in a named, focusable `role="region"` that scrolls horizontally | `src/comparisons/*.html`, `src/lib/accessible-tables.js` |
+| Code blocks | `pre` blocks are focusable so they can be scrolled with the keyboard; the install snippet is a labelled region | Shiki default, `src/pages/index.astro` |
+| Dynamic content | Counter total and status are `aria-live="polite"`; country flags are a named list of `role="img"` items named via `Intl.DisplayNames` | `src/pages/index.astro` |
+| Motion | `prefers-reduced-motion: reduce` disables all transitions and animations | `SiteLayout.astro` |
+| Reflow | No horizontal page scrolling at 320 CSS px, at 200% text size or with WCAG 1.4.12 text spacing; wide tables and code scroll inside their own region | Tested in `tests/a11y/layout.spec.js` |
+| Colour scheme | Single dark theme with `color-scheme: dark`; see limitations | `SiteLayout.astro` |
+
+## Testing methodology
+
+### Automated (runs in CI on every pull request)
+
+The `accessibility` job in `.github/workflows/ci.yml` builds the site and runs:
+
+1. **Playwright + axe-core** (`npm run test:a11y`, specs in `tests/a11y/`), in a desktop (1280×800) and a mobile (Pixel 7) project:
+   - `axe.spec.js`: every page in `dist/`, with the OS colour scheme emulated as both dark and light, using the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` and `best-practice`. **Any critical or serious violation fails the build.** Moderate and minor findings are attached to the report as annotations.
+   - `keyboard.spec.js`: the skip links; every tab stop on representative pages is reached in order, has a visible focus indicator and does not trap focus; `aria-current` in the navigation.
+   - `layout.spec.js`: reflow at 320 px, 200% text, text-spacing overrides, landscape phone and reduced motion.
+   - `semantics.spec.js`: landmarks, headings, titles, `alt` attributes, table headers and regions, and the counter's announced success and error states.
+2. **Lighthouse CI** (`npm run lighthouse`, config in `lighthouserc.json`): **an accessibility score below 100 on any audited page fails the build.** Performance, SEO and best-practice scores are reported as warnings.
+
+Network access is stubbed in the Playwright tests (analytics blocked, counter mocked), so results are deterministic.
+
+### Manual (before releases and for significant UI changes)
+
+- Navigate every changed page with the keyboard only (Tab, Shift+Tab, Enter, arrow keys inside scroll regions).
+- Zoom to 200% and 400%, and check a 320 px wide window.
+- Check with a screen reader (NVDA + Firefox or Chrome on Windows, VoiceOver + Safari on macOS/iOS, TalkBack on Android) where available.
+- Check Windows High Contrast / forced-colours mode, and `prefers-reduced-motion`.
+- Optional: [WAVE](https://wave.webaim.org/) and the [Nu HTML Checker](https://validator.w3.org/nu/) on the built pages.
+
+## Running the tests locally
+
+```sh
+npm ci
+npx playwright install chromium   # first time only
+npm run build
+npm run test:a11y                 # all projects
+npx playwright test --project=desktop tests/a11y/axe.spec.js   # a subset
+npm run lighthouse                # Lighthouse CI against dist/
+```
+
+`npm run test:a11y` starts `astro preview` on port 4321, or reuses one that is already running (set `A11Y_PORT` to change the port). Run `npx playwright show-report` to view the HTML report after a CI-style run.
+
+## Known limitations
+
+- **Dark theme only.** The site does not offer a light theme or follow `prefers-color-scheme: light`. This is a deliberate design decision, guarded by `tests/routes.test.js`. WCAG does not require multiple themes; the dark theme is tested on its own merits, and also with the light preference emulated, so the page stays consistent. A light theme would need a maintainer decision.
+- **Emoji flags.** The names of country flags come from the browser's `Intl.DisplayNames`. Some screen readers may also read the emoji itself.
+- **Small type on comparison pages.** The migrated comparison pages use small type (down to about 10 px) on desktop. Text scales with browser zoom and text settings (WCAG 1.4.4 is met), and the smallest labels are raised to at least 12 px on phones, but desktop reading comfort could be better.
+- **Third-party analytics.** Comparison pages load Google Analytics. It is not part of the accessible interface, but it is outside our control.
+- **Reporting needs a GitHub account.** There is currently no email or form alternative.
+- **Untested combinations.** No systematic screen-reader matrix or testing with users with disabilities has been done yet. Automated tools find only part of the possible issues.
+
+## Contributor guidelines
+
+- Use native elements (`a` for navigation, `button` for actions, real `table`/`th`, lists for groups of links). Add ARIA only when no native element fits, and never put `aria-label` on a plain `div` or `span`.
+- Keep one `h1` per page and do not skip heading levels.
+- Every image needs `alt`: describe informative images, and use `alt=""` for decorative ones. Inline SVG icons need `aria-hidden="true"`, or a `<title>` if they are the only content of a control. Icon-only controls need an accessible name that includes any visible text.
+- Do not convey meaning with colour alone; underline links inside text.
+- Check contrast against `--bg` (#0d1117) and `--card` (#161b22): 4.5:1 for text, 3:1 for large text, UI boundaries and focus indicators. Never remove the focus outline.
+- Anything that scrolls on its own (`overflow:auto`) must be focusable (`tabindex="0"`) and, unless it is a `pre`, have `role="region"` with a name.
+- Gate non-essential motion behind `prefers-reduced-motion`; never flash more than three times a second.
+- Announce asynchronous results (copy-to-clipboard confirmations, loading or error states) with a polite live region that exists before it is updated.
+- Charts or visual statistics need an equivalent text or table alternative.
+- Click and tap targets should be at least 24×24 CSS px, or spaced so a 24 px circle fits (WCAG 2.5.8).
+- Run `npm run build && npm run test:a11y` before opening a pull request. Do not disable axe rules or lower thresholds to make CI pass: fix the issue, or document a justified exception here and in the PR.
+
+## Reporting accessibility issues
+
+Open an issue in [tokensave-dev/tokensave-dev.github.io](https://github.com/tokensave-dev/tokensave-dev.github.io/issues/new?labels=accessibility&title=Accessibility%3A%20) with the `accessibility` label. Include the page URL, what you were trying to do, and your browser, operating system and assistive technology.
