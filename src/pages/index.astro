@@ -9,10 +9,11 @@ import SiteLayout from "../layouts/SiteLayout.astro";
     <a class="button" href="/docs/getting-started/installation/">Get started</a>
     <a class="button secondary" href="https://github.com/tokensave-dev/tokensave-cli">View on GitHub</a>
   </section>
-  <section class="counter" aria-live="polite">
-    <span>Community-reported tokens saved</span><strong id="counter-value">Loading…</strong>
-    <div id="country-flags" class="flags" aria-label="Countries contributing"></div>
-    <small id="counter-state">Fetching the public community counter.</small>
+  <section class="counter" aria-labelledby="counter-heading">
+    <h2 id="counter-heading" class="counter-heading">Community-reported tokens saved</h2>
+    <strong id="counter-value" aria-live="polite">Loading…</strong>
+    <ul id="country-flags" class="flags" aria-label="Contributing countries" hidden></ul>
+    <small id="counter-state" aria-live="polite">Fetching the public community counter.</small>
   </section>
   <section class="grid" aria-label="Product features">
     <article class="card"><h2>Search by meaning</h2><p>Find relevant functions, types and files through indexed code relationships and natural-language context.</p></article>
@@ -21,7 +22,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
   </section>
   <section class="card">
     <h2>Install TokenSave</h2>
-    <pre><code>cargo install tokensave
+    <pre tabindex="0" role="region" aria-label="Installation commands"><code>cargo install tokensave
 tokensave install
 cd /path/to/your/project
 tokensave init</code></pre>
@@ -60,19 +61,23 @@ tokensave init</code></pre>
             ? String.fromCharCode(codepoints[0] - 0x1f1e6 + 65) + String.fromCharCode(codepoints[1] - 0x1f1e6 + 65)
             : "";
         const name = code ? (countryNames.of(code) ?? code) : "Contributor country";
-        const item = document.createElement("span");
-        item.textContent = flag;
-        item.title = name;
-        item.setAttribute("aria-label", name);
+        const item = document.createElement("li");
+        const emoji = document.createElement("span");
+        emoji.textContent = flag;
+        emoji.title = name;
+        emoji.setAttribute("role", "img");
+        emoji.setAttribute("aria-label", name);
+        item.append(emoji);
         flags.append(item);
       }
-      if (!flags.childElementCount) flags.textContent = "🌍";
+      if (flags.childElementCount) {
+        flags.setAttribute("aria-label", `Contributing countries (${flags.childElementCount})`);
+        flags.removeAttribute("hidden");
+      }
     } catch {
       if (total.textContent === "Loading…") {
         total.textContent = "Unavailable";
         state.textContent = "The community counter is temporarily unavailable; the site remains usable.";
-      } else {
-        flags.textContent = "🌍";
       }
     }
   </script>
