@@ -67,15 +67,6 @@ test.describe("tables and code", { tag: "@desktop-only" }, () => {
     await expect(region.getByRole("rowheader", { name: "Semantic backend" })).toHaveCount(1);
   });
 
-  test("documentation tables are wrapped in a named, focusable region", async ({ page }) => {
-    await page.goto("/docs/reference/mcp/");
-    const regions = page.locator(".table-scroll[role=region][tabindex='0']");
-    expect(await regions.count()).toBeGreaterThan(0);
-    for (const region of await regions.all()) {
-      await expect(region).toHaveAttribute("aria-label", /\S/);
-      await expect(region.getByRole("columnheader").first()).toBeAttached();
-    }
-  });
 
   test("installation commands are keyboard-scrollable and labelled", async ({ page }) => {
     await stubNetwork(page);

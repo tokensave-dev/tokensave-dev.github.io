@@ -32,11 +32,16 @@ test("counter integration remains public read-only and attribution is retained",
   assert.match(page, /ko-fi\.com\/aovestdipaperino/);
 });
 
- test("documentation uses local routes and the shared layout", () => {
+ test("documentation links point to the standalone docs site", () => {
   const layout = readFileSync("src/layouts/SiteLayout.astro", "utf8");
-  assert.match(layout, /href="\/docs\/">Documentation/);
-  assert.doesNotMatch(layout, /docs\.tokensave\.dev/);
-  for (const route of ["getting-started/installation","guides/indexing","reference/cli","reference/mcp","integrations/agents","troubleshooting/faq"]) {
-    assert.match(readFileSync(`src/pages/docs/${route}/index.md`, "utf8"), /layouts\/DocsLayout\.astro/);
+  assert.match(layout, /"https:\/\/docs\.tokensave\.dev\/", "Documentation"/);
+  assert.match(layout, /href="https:\/\/docs\.tokensave\.dev\/">Documentation/);
+  assert.ok(!existsSync("src/pages/docs"), "docs pages belong in tokensave-docs");
+  for (const file of ["src/pages/index.astro", "src/pages/404.astro", "src/layouts/SiteLayout.astro"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /href="\/docs\//, `${file} links to the removed /docs/ routes`);
+  }
+  const config = readFileSync("astro.config.mjs", "utf8");
+  for (const route of ["/docs/", "/docs/reference/cli/", "/docs/getting-started/installation/"]) {
+    assert.ok(config.includes(`"${route}": "https://docs.tokensave.dev${route.slice(5)}"`), `missing redirect for ${route}`);
   }
 });
