@@ -23,7 +23,7 @@ This document describes the accessibility goals of the TokenSave website, how th
 | Dynamic content | Counter total and status are `aria-live="polite"`; country flags are a named list of `role="img"` items named via `Intl.DisplayNames` | `src/pages/index.astro` |
 | Motion | `prefers-reduced-motion: reduce` disables all transitions and animations | `SiteLayout.astro` |
 | Reflow | No horizontal page scrolling at 320 CSS px, at 200% text size or with WCAG 1.4.12 text spacing; wide tables and code scroll inside their own region | Tested in `tests/a11y/layout.spec.js` |
-| Colour scheme | Dark and light themes with matching `color-scheme`. A Dark/Light/Auto picker (a native, labelled `<select>`) sits in the header; Auto, the default, follows `prefers-color-scheme`. The choice is stored in `localStorage` and applied before first paint. Same control and palettes as docs.tokensave.dev | `SiteLayout.astro`, `src/components/ThemeSelect.astro` |
+| Colour scheme | Dark and light themes with matching `color-scheme`. By default the site follows `prefers-color-scheme`. A theme toggle in the header (a native `<button>` named "Switch to light theme" or "Switch to dark theme") shows a sun in the dark theme and a moon in the light theme; the choice is stored in `localStorage` and applied before first paint, and switching back to the system theme clears it. Same control and palettes as docs.tokensave.dev | `SiteLayout.astro`, `src/components/ThemeToggle.astro`, `src/components/ThemeInit.astro` |
 
 ## Testing methodology
 
