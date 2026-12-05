@@ -114,28 +114,28 @@
     </div>
 
     <div class="section">
-      <h2 class="section-title">At a glance</h2>
-      <div class="table-wrap">
+      <h2 id="comparison-table-heading" class="section-title">At a glance</h2>
+      <div class="table-wrap" role="region" tabindex="0" aria-labelledby="comparison-table-heading">
         <table>
           <thead>
-            <tr><th>Dimension</th><th class="ts">TokenSave</th><th class="gf">Serena</th></tr>
+            <tr><th scope="col">Dimension</th><th scope="col" class="ts">TokenSave</th><th scope="col" class="gf">Serena</th></tr>
           </thead>
           <tbody>
-            <tr><td class="dim-label">Semantic backend</td><td>Tree-sitter ASTs + heuristic resolution</td><td><strong>Language servers (LSP)</strong>, real type info</td></tr>
-            <tr><td class="dim-label">Resolution accuracy</td><td>Heuristic; documented failure modes, unmeasured rate</td><td><strong>Compiler-grade</strong>, at a latency cost</td></tr>
-            <tr><td class="dim-label">Implementation</td><td>Rust, single static binary</td><td>Python 3.13+ with <code>uv</code></td></tr>
-            <tr><td class="dim-label">Runtime deps</td><td><strong>None</strong></td><td>Python, <code>uv</code>, plus a language server per language</td></tr>
-            <tr><td class="dim-label">Cold start</td><td><strong>~0.24 s, precomputed graph</strong></td><td>Minutes on a large workspace; GBs resident</td></tr>
-            <tr><td class="dim-label">License</td><td><strong>MIT</strong></td><td>GPL-3.0-or-later (app), MIT (SolidLSP); <strong>CLA required</strong></td></tr>
-            <tr><td class="dim-label">Adoption</td><td>~640 stars</td><td><strong>~29,500 stars</strong></td></tr>
-            <tr><td class="dim-label">Languages</td><td><strong>60</strong>, no server needed</td><td>40+, each needing its language server</td></tr>
-            <tr><td class="dim-label">Refactoring</td><td><code>rename_preview</code> &mdash; graph-derived, advisory</td><td><strong>Atomic rename, move, inline, safe delete</strong></td></tr>
-            <tr><td class="dim-label">Symbol editing</td><td>Anchor-based and AST rewrite primitives</td><td><strong>Symbol-level: replace body, insert before/after</strong></td></tr>
-            <tr><td class="dim-label">Diagnostics</td><td><span class="none">None</span></td><td><strong>Live, from the language server</strong></td></tr>
-            <tr><td class="dim-label">Aggregate analytics</td><td><strong>Health score, Gini, DSM, hotspots, dead code, test-risk</strong></td><td><span class="none">Not the model</span></td></tr>
-            <tr><td class="dim-label">Multi-branch</td><td><strong>Per-branch graphs, cross-branch diff</strong></td><td><span class="none">No</span></td></tr>
-            <tr><td class="dim-label">Memories</td><td>Decisions, code areas, FTS recall</td><td><strong>Memories + onboarding, cross-project</strong></td></tr>
-            <tr><td class="dim-label">Commercial component</td><td>None</td><td>Optional paid JetBrains backend</td></tr>
+            <tr><th scope="row" class="dim-label">Semantic backend</th><td>Tree-sitter ASTs + heuristic resolution</td><td><strong>Language servers (LSP)</strong>, real type info</td></tr>
+            <tr><th scope="row" class="dim-label">Resolution accuracy</th><td>Heuristic; documented failure modes, unmeasured rate</td><td><strong>Compiler-grade</strong>, at a latency cost</td></tr>
+            <tr><th scope="row" class="dim-label">Implementation</th><td>Rust, single static binary</td><td>Python 3.13+ with <code>uv</code></td></tr>
+            <tr><th scope="row" class="dim-label">Runtime deps</th><td><strong>None</strong></td><td>Python, <code>uv</code>, plus a language server per language</td></tr>
+            <tr><th scope="row" class="dim-label">Cold start</th><td><strong>~0.24 s, precomputed graph</strong></td><td>Minutes on a large workspace; GBs resident</td></tr>
+            <tr><th scope="row" class="dim-label">License</th><td><strong>MIT</strong></td><td>GPL-3.0-or-later (app), MIT (SolidLSP); <strong>CLA required</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Adoption</th><td>~640 stars</td><td><strong>~29,500 stars</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Languages</th><td><strong>60</strong>, no server needed</td><td>40+, each needing its language server</td></tr>
+            <tr><th scope="row" class="dim-label">Refactoring</th><td><code>rename_preview</code> &mdash; graph-derived, advisory</td><td><strong>Atomic rename, move, inline, safe delete</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Symbol editing</th><td>Anchor-based and AST rewrite primitives</td><td><strong>Symbol-level: replace body, insert before/after</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Diagnostics</th><td><span class="none">None</span></td><td><strong>Live, from the language server</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Aggregate analytics</th><td><strong>Health score, Gini, DSM, hotspots, dead code, test-risk</strong></td><td><span class="none">Not the model</span></td></tr>
+            <tr><th scope="row" class="dim-label">Multi-branch</th><td><strong>Per-branch graphs, cross-branch diff</strong></td><td><span class="none">No</span></td></tr>
+            <tr><th scope="row" class="dim-label">Memories</th><td>Decisions, code areas, FTS recall</td><td><strong>Memories + onboarding, cross-project</strong></td></tr>
+            <tr><th scope="row" class="dim-label">Commercial component</th><td>None</td><td>Optional paid JetBrains backend</td></tr>
           </tbody>
         </table>
       </div>
@@ -143,7 +143,7 @@
 
     <div class="section">
       <h2 class="section-title blue">Where Serena is the better tool</h2>
-      <ul class="points blue">
+      <ul class="points blue" role="list">
         <li><h3>It is exact where TokenSave guesses</h3>Overloads, method dispatch, re-exports and cross-crate references are documented weaknesses of TokenSave's resolver and non-problems for a language server. How much that buys you depends on how ambiguous your codebase actually is &mdash; see the pricing above &mdash; but if you have three things called <code>Config</code> and heavy dynamic dispatch, it buys a lot.</li>
         <li><h3>Real refactoring, not a preview</h3>Cross-file rename, move, inline and safe delete as atomic operations, with the language server guaranteeing every reference is updated. TokenSave's <code>rename_preview</code> shows you what its graph believes would be affected and leaves the editing to you &mdash; and its graph is the heuristic one. This is the single biggest capability gap on this page.</li>
         <li><h3>Live diagnostics</h3>Serena surfaces the language server's own errors and warnings, so the agent can see it broke something without running a build. TokenSave has no equivalent.</li>
@@ -154,7 +154,7 @@
 
     <div class="section">
       <h2 class="section-title">Where TokenSave is the better tool</h2>
-      <ul class="points">
+      <ul class="points" role="list">
         <li><h3>Questions about the whole codebase at once</h3>This is the real dividing line. LSP answers questions about <em>a symbol</em>: definition, references, type hierarchy. It has no cheap way to answer "rank every file by churn-weighted complexity", "where is the dependency graph circular", "which symbols are dead", "what is the risk-weighted test gap", or "show me the design-structure matrix". Those need a precomputed graph over the entire project, which is exactly what TokenSave is.</li>
         <li><h3>No language servers to install, start or feed</h3>Serena needs a working language server for each language you use &mdash; installed, compatible, and warmed up. TokenSave bundles 60 grammars in the binary and needs nothing else. On a polyglot repo, or in CI, or on a machine where the Rust analyzer eats several gigabytes, that difference is the whole ballgame.</li>
         <li><h3>Latency low enough for the critical path</h3>A quarter-second round trip with no warm-up is what lets TokenSave sit on a <code>PreToolUse</code> hook that fires on every Agent, Grep and Bash call. You cannot put a cold language server there.</li>
