@@ -35,15 +35,23 @@ test.describe("document structure", { tag: "@desktop-only" }, () => {
 });
 
 test.describe("community counter", () => {
-  test("announces the loaded total and names each country flag", async ({ page }) => {
-    await stubNetwork(page, { total: 1234567, flags: ["🇮🇹", "🇯🇵"] });
+  test("announces the loaded total, lists contributing countries and fills them on the map", async ({ page }) => {
+    await stubNetwork(page, { total: 1234567, flags: ["🇮🇹", "🇯🇵", "🇮🇹"] });
     await page.goto("/");
     await expect(page.locator("#counter-value")).toHaveAttribute("aria-live", "polite");
     await expect(page.locator("#counter-value")).toHaveText(/1.?234.?567/);
-    const flags = page.getByRole("list", { name: "Contributing countries (2)" });
-    await expect(flags).toBeVisible();
-    await expect(flags.getByRole("img", { name: "Italy" })).toHaveCount(1);
-    await expect(flags.getByRole("img", { name: "Japan" })).toHaveCount(1);
+    // Duplicates are counted once; names are sorted.
+    const list = page.getByRole("list", { name: "Contributing countries (2)" });
+    await expect(list).toBeVisible();
+    await expect(list.getByRole("listitem")).toHaveText(["Italy", "Japan"]);
+    // The map repeats the list visually and is hidden from assistive technology.
+    const map = page.locator("svg.contributor-map");
+    await expect(map).toBeVisible();
+    await expect(map).toHaveAttribute("aria-hidden", "true");
+    await expect(map.locator("path.is-contributor")).toHaveCount(2);
+    await expect(map.locator('path[data-code="IT"]')).toHaveClass(/is-contributor/);
+    await expect(map.locator('path[data-code="JP"]')).toHaveClass(/is-contributor/);
+    await expect(map.locator('path[data-code="FR"]')).not.toHaveClass(/is-contributor/);
   });
 
   test("announces when the counter is unavailable", async ({ page }) => {
@@ -52,7 +60,7 @@ test.describe("community counter", () => {
     await expect(page.locator("#counter-value")).toHaveText("Unavailable");
     await expect(page.locator("#counter-state")).toHaveAttribute("aria-live", "polite");
     await expect(page.locator("#counter-state")).toContainText("temporarily unavailable");
-    await expect(page.locator("#country-flags")).toBeHidden();
+    await expect(page.locator("#contributor-countries")).toBeHidden();
   });
 });
 
