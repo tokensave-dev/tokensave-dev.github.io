@@ -9,6 +9,27 @@ import SiteLayout from "../layouts/SiteLayout.astro";
     <a class="button" href="https://docs.tokensave.dev/getting-started/installation/">Get started</a>
     <a class="button secondary" href="https://github.com/tokensave-dev/tokensave-cli">View on GitHub</a>
   </section>
+  <section class="intro-video" aria-labelledby="intro-video-heading">
+    <h2 id="intro-video-heading">TokenSave in two minutes</h2>
+    <video controls preload="metadata" playsinline>
+      <source src="/video/tokensave-intro.mp4" type="video/mp4" />
+      <track kind="captions" src="/video/tokensave-intro.en.vtt" srclang="en" label="English" default />
+      <p>Your browser cannot play this video. <a href="/video/tokensave-intro.mp4">Download the TokenSave introduction (MP4, 13 MB)</a>.</p>
+    </video>
+    <details>
+      <summary>Video transcript</summary>
+      <p>Your coding agent spends more time reading code than writing it. A grep, then another one, then ten files opened to find a single function. On a large project that is hundreds of files, and every scan costs tokens and time. And the answer is sometimes sitting in the one file the agent never opened.</p>
+      <p>TokenSave is an MCP server that indexes the repository once, locally, and turns it into a graph of symbols, calls and types. The agent stops reading files: it asks the graph.</p>
+      <p>One: indexing. A single command, and the graph is ready: more than fifty languages, from Rust to TypeScript, from Python to shaders.</p>
+      <p>Two: search by meaning. You search for authentication, and the graph returns login, validate token, auth service, with the code already in the context.</p>
+      <p>Three: impact. Who calls this function? What breaks if I change it? One tool call gives you the callers, the dependencies and the tests to rerun.</p>
+      <p>Then edits: unique-anchor replacements, atomic multi-replace, and an immediate re-index after the write. No regex, no shell quoting hazards.</p>
+      <p>The key point: no API key, your code never leaves your machine. Everything lives in a local database, and the public token counter is optional.</p>
+      <p>Install it with three commands: <code>cargo install tokensave</code>, then <code>tokensave install</code>, which wires up the agents you already use, then <code>tokensave init</code> inside the project.</p>
+      <p>Fewer tokens, fewer tool calls, everything local. The agent stops reading the whole codebase: it asks the graph.</p>
+      <p>TokenSave is open source, MIT licensed. If it saves you tokens, leave a star on the repository. And if you want to contribute, open an issue or a pull request: small fixes count too.</p>
+    </details>
+  </section>
   <section class="counter" aria-labelledby="counter-heading">
     <h2 id="counter-heading" class="counter-heading">Community-reported tokens saved</h2>
     <strong id="counter-value" aria-live="polite">Loading…</strong>
