@@ -20,6 +20,7 @@ This document describes the accessibility goals of the TokenSave website, how th
 | Links | In-text links are underlined, so they are not distinguished by colour alone | `SiteLayout.astro`, `public/vs-assets/style.css` |
 | Tables | Comparison tables use `<th scope="col">` and `<th scope="row">`; every wide table sits in a named, focusable `role="region"` that scrolls horizontally | `src/comparisons/*.html` |
 | Code blocks | `pre` blocks are focusable so they can be scrolled with the keyboard; the install snippet is a labelled region | Shiki default, `src/pages/index.astro` |
+| Video | The home page introduction video has native controls, never autoplays, has English captions on by default (`public/video/tokensave-intro.en.vtt`), a full transcript in a `details` element below it, and a download link as fallback. A 3 px focus ring surrounds the player while any of its built-in controls has focus | `src/pages/index.astro`, `SiteLayout.astro` |
 | Dynamic content | Counter total and status are `aria-live="polite"`; country flags are a named list of `role="img"` items named via `Intl.DisplayNames` | `src/pages/index.astro` |
 | Motion | `prefers-reduced-motion: reduce` disables all transitions and animations | `SiteLayout.astro` |
 | Reflow | No horizontal page scrolling at 320 CSS px, at 200% text size or with WCAG 1.4.12 text spacing; wide tables and code scroll inside their own region | Tested in `tests/a11y/layout.spec.js` |
@@ -66,6 +67,7 @@ npm run lighthouse                # Lighthouse CI against dist/
 - **Emoji flags.** The names of country flags come from the browser's `Intl.DisplayNames`. Some screen readers may also read the emoji itself.
 - **Small type on comparison pages.** The migrated comparison pages use small type (down to about 10 px) on desktop. Text scales with browser zoom and text settings (WCAG 1.4.4 is met), and the smallest labels are raised to at least 12 px on phones, but desktop reading comfort could be better.
 - **Third-party analytics.** Comparison pages load Google Analytics. It is not part of the accessible interface, but it is outside our control.
+- **Video audio description not reviewed.** The introduction video's narration describes its content and the transcript reproduces it, but nobody has yet checked that the visuals show nothing the narration leaves out (WCAG 1.2.5).
 - **Reporting needs a GitHub account.** There is currently no email or form alternative.
 - **Untested combinations.** No systematic screen-reader matrix or testing with users with disabilities has been done yet. Automated tools find only part of the possible issues.
 
