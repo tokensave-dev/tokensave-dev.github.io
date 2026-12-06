@@ -69,3 +69,12 @@ Agents working in the other tokensave-dev repositories open an issue here, label
 - **Content:** start with the news in one or two sentences, then what changed, why it matters to users, and how to try or upgrade. Link the release, pull request or docs page for every claim. Mark pre-releases and preview features as such. Do not use `#` headings in the body (the page title is the only `h1`); start at `##`.
 - **Facts:** confirm versions, dates and features against the released artifacts or merged pull requests; do not announce unmerged work. Technical how-to content belongs in `tokensave-docs`; link to it instead of repeating it.
 - **Pull request:** branch `blog/<slug>`, title `blog: <post title>`, and `Closes #<issue>` in the description. Run `npm run build` and `npm test` before opening it.
+
+## Changelog
+
+`/changelog/` shows the latest release of the TokenSave CLI and of the TokenSave plugins. The CLI and plugins repositories update it as part of each release (see the "Changelog and releases" rules in their `AGENTS.md`).
+
+- **One Markdown file per product** in `src/content/changelog/`: `cli.md` (tokensave-cli) and `plugins.md` (tokensave-plugins). Each holds only the latest section of that repository's `CHANGELOG.md`, replaced on every release; older versions stay in the repository.
+- **Front matter** (checked by `src/content.config.ts`): `product`, `version` (omit it while nothing is released), `date` (`YYYY-MM-DD`), optional `releaseUrl` (the GitHub release), `sourceUrl` (the full `CHANGELOG.md`) and `order` (position on the page).
+- **CLI:** show the latest stable release only, not release candidates or `[Unreleased]`.
+- **Content:** copy the section's body, change its headings to `###` (the product name is the `h2`), and make relative links absolute, pinned to the release tag.
