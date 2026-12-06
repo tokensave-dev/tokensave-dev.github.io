@@ -25,7 +25,7 @@ for (const route of pages) {
   test(`every tab stop on ${route} is reachable, visibly focused and not trapped`, async ({ page }) => {
     await page.goto(route);
     const expected = await page.evaluate(() => {
-      const selector = "a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])";
+      const selector = "a[href], button, input, select, textarea, summary, video[controls], audio[controls], [tabindex]:not([tabindex='-1'])";
       const els = [...document.querySelectorAll(selector)].filter((el) => {
         if (el.closest("[hidden], [inert]") || el.disabled) return false;
         const style = getComputedStyle(el);
@@ -37,7 +37,11 @@ for (const route of pages) {
     expect(expected).toBeGreaterThan(0);
     const seen = new Set();
     let previous = null;
-    for (let i = 0; i < expected + 2 && seen.size < expected; i++) {
+    // Native media controls (play, volume, captions, fullscreen…) are tab stops inside the
+    // element's shadow tree, so document.activeElement stays on the <video> for several presses.
+    const mediaControlStops = 10;
+    let insideMedia = 0;
+    for (let i = 0; i < expected + 2 + mediaControlStops && seen.size < expected; i++) {
       await page.keyboard.press("Tab");
       const stop = await page.evaluate(() => {
         const el = document.activeElement;
@@ -49,7 +53,10 @@ for (const route of pages) {
       });
       if (!stop) break;
       expect(stop.id, `focus landed on an unexpected element <${stop.tag}> "${stop.text}"`).not.toBeNull();
-      expect(stop.id, `keyboard trap at <${stop.tag}> "${stop.text}"`).not.toBe(previous);
+      const media = stop.tag === "VIDEO" || stop.tag === "AUDIO";
+      insideMedia = media && stop.id === previous ? insideMedia + 1 : 0;
+      if (!media || insideMedia === 0) expect(stop.id, `keyboard trap at <${stop.tag}> "${stop.text}"`).not.toBe(previous);
+      expect(insideMedia, `keyboard trap inside the controls of <${stop.tag}>`).toBeLessThan(mediaControlStops);
       expect(stop.visible, `no visible focus indicator on <${stop.tag}> "${stop.text}"`).toBe(true);
       seen.add(stop.id);
       previous = stop.id;
