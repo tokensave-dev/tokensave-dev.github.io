@@ -1,10 +1,144 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import retrieval from "../../data/benchmarks/retrieval.json";
+import agent from "../../data/benchmarks/agent.json";
+
+// Measured with `tokensave bench` (see src/data/benchmarks/retrieval.json for versions, commits and host).
+const fmt = new Intl.NumberFormat("en");
+const k = (n: number) => (n >= 10000 ? `${fmt.format(Math.round(n / 1000))}k` : fmt.format(n));
+const date = new Date(`${retrieval.meta.date}T00:00:00Z`).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const repos = retrieval.repos;
+const totalWithout = repos.reduce((s, r) => s + r.total_without, 0);
+const totalWith = repos.reduce((s, r) => s + r.total_with, 0);
+
+// Chart geometry: one pair of horizontal bars per repository, linear scale.
+const max = Math.max(...repos.map((r) => r.total_without));
+const barMax = 400, rowH = 96, top = 4;
+const chartW = barMax + 110, chartH = top + rowH * repos.length;
+const w = (n: number) => Math.max(2, (n / max) * barMax);
+const base = agent.setups[0];
+const pct = (x: number, y: number) => `${x >= y ? "+" : "−"}${Math.round(Math.abs(100 * (x / y - 1)))}%`;
 ---
-<SiteLayout title="Benchmarks | TokenSave" description="Benchmark methodology and evidence for TokenSave.">
+<SiteLayout title="Benchmarks | TokenSave" description="Without vs with TokenSave: how much code an agent has to read per question on four open-source repositories, and full Claude Code sessions measured for correctness, time and cost.">
   <h1>Benchmarks</h1>
-  <p>Performance and token-saving results depend on repository, agent, model, task and configuration. We do not present a single number as a universal guarantee.</p>
+  <p>Performance and token-saving results depend on repository, agent, model, task and configuration. We do not present a single number as a universal guarantee. Every figure below states what was measured, on which version, and how to reproduce it.</p>
+
+  <section aria-labelledby="context">
+    <h2 id="context">Context per question: without vs with TokenSave</h2>
+    <p>To answer a question about a codebase, an agent without TokenSave searches for the relevant files and reads them. With TokenSave it asks the code graph, which returns the relevant symbols and their code. We asked the same 10 everyday questions (how configuration is loaded, how errors propagate, where the entry point is…) on four open-source repositories and counted the tokens each way.</p>
+
+    <figure class="bench-chart">
+      <svg viewBox={`0 0 ${chartW} ${chartH}`} aria-hidden="true" focusable="false">
+        {repos.map((r, i) => {
+          const y = top + i * rowH;
+          return (
+            <g>
+              <text x="0" y={y + 22} class="label">{r.name}</text>
+              <rect x="0" y={y + 32} width={w(r.total_without)} height="24" class="without" />
+              <text x={w(r.total_without) + 8} y={y + 51} class="value">{k(r.total_without)}</text>
+              <rect x="0" y={y + 60} width={w(r.total_with)} height="24" class="with" />
+              <text x={w(r.total_with) + 8} y={y + 79} class="value">{k(r.total_with)}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption><span class="key key-without"></span>Without TokenSave: tokens of the files read in full. <span class="key key-with"></span>With TokenSave: tokens returned by the code graph. Totals over 10 questions per repository; the same numbers are in the table below.</figcaption>
+    </figure>
+
+    <div class="table-wrap" role="region" aria-label="Context per question, totals by repository" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Repository</th><th scope="col">Without TokenSave</th><th scope="col">With TokenSave</th><th scope="col">Mean saving per question</th></tr></thead>
+        <tbody>
+          {repos.map((r) => (
+            <tr><th scope="row"><a href={`${r.url}/tree/${r.ref}`}>{r.name} {r.ref.replace(/^v/, "")}</a> <span class="lang">{r.language}</span></th><td>{fmt.format(r.total_without)}</td><td>{fmt.format(r.total_with)}</td><td>{r.mean_savings_pct.toFixed(1)}%</td></tr>
+          ))}
+        </tbody>
+        <tfoot><tr><th scope="row">All four</th><td>{fmt.format(totalWithout)}</td><td>{fmt.format(totalWith)}</td><td>{(100 * (1 - totalWith / totalWithout)).toFixed(1)}% fewer tokens</td></tr></tfoot>
+      </table>
+    </div>
+
+    <h3>What this shows, and what it does not</h3>
+    <ul>
+      <li>It measures <strong>how much code has to be read</strong> to get the context for a question. "Without" assumes the agent reads every file the answer comes from in full; real agents sometimes read only part of a file, so the real difference is smaller.</li>
+      <li>It does <strong>not</strong> run an agent or check that the answer is correct. That is what the full agent sessions below measure.</li>
+      <li>Indexing is a one-off cost per project: {repos.map((r, i) => <>{i > 0 && (i === repos.length - 1 ? " and " : ", ")}{r.index_seconds} s for {r.name}</>)}. After that the index is updated incrementally as files change.</li>
+    </ul>
+
+    <h3>Per question</h3>
+    {repos.map((r) => (
+      <details class="bench-details">
+        <summary>{r.name} {r.ref.replace(/^v/, "")}: all 10 questions</summary>
+        <div class="table-wrap" role="region" aria-label={`${r.name}: tokens per question`} tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Question</th><th scope="col">Without</th><th scope="col">With</th><th scope="col">Saving</th></tr></thead>
+            <tbody>
+              {r.results.map((q) => (
+                <tr><th scope="row">{q.task}</th><td>{fmt.format(q.without)}</td><td>{fmt.format(q.with)}</td><td>{(100 * (1 - q.with / q.without)).toFixed(1)}%</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    ))}
+
+    <p class="sources">Measured on {date} with TokenSave {retrieval.meta.tokensave} (release binary) on {retrieval.meta.host}, using <code>tokensave bench</code> and its 10 default questions, at most {retrieval.meta.max_nodes} symbols per answer, CPU profile <code>{retrieval.meta.cpu_usage}</code>. Each repository was indexed from scratch {retrieval.meta.runs} times; all builds gave the same results (indexing times are medians). Token counts are TokenSave's own estimate (characters ÷ 4). Repositories were cloned at the tags shown. To reproduce on any project: <code>tokensave init</code>, then <code>tokensave bench</code>. Script, raw results and checksums: <a href="https://github.com/tokensave-dev/tokensave-cli/tree/master/benchmarks/retrieval">benchmarks/retrieval in the CLI repository</a>.</p>
+  </section>
+
+  <section aria-labelledby="sessions">
+    <h2 id="sessions">Full agent sessions: without vs with TokenSave</h2>
+    <p>The same agent and model solved {agent.tasks} coding tasks on the TokenSave codebase {agent.repetitions} times in each setup: finding a definition, its callers, the impact of a change, tracing a request across files, listing every implementation of an interface, fixing a bug checked by tests and more. Every answer was checked automatically, independently of the agent.</p>
+    <div class="table-wrap" role="region" aria-label="Full agent sessions, totals by setup" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Setup</th><th scope="col">Correct answers</th><th scope="col">Total time</th><th scope="col">Total cost</th></tr></thead>
+        <tbody>
+          {agent.setups.map((x, i) => (
+            <tr><th scope="row">{x.label}</th><td>{x.correct} / {agent.trials_per_setup}</td><td>{x.wall_s} s{i > 0 && <span class="delta"> ({pct(x.wall_s, base.wall_s)})</span>}</td><td>${x.cost_usd.toFixed(2)}{i > 0 && <span class="delta"> ({pct(x.cost_usd, base.cost_usd)})</span>}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3>What we found</h3>
+    <ul>
+      <li><strong>More correct answers.</strong> With TokenSave the agent answered all {agent.trials_per_setup} tasks correctly; without it, {agent.trials_per_setup - base.correct} answers were wrong, all on the questions that need facts spread across several files.</li>
+      <li><strong>Not cheaper or faster on these tasks.</strong> They are short (a median of 3 model calls), so the agent reads little code either way. TokenSave's tool descriptions travel with every request, which made the sessions slightly slower and more expensive in total.</li>
+      <li>The 96–98.5% reduction above should matter more in longer sessions that explore a codebase and read many files. That is an expectation, not yet a measurement: these tasks do not cover such sessions.</li>
+    </ul>
+    <p class="sources">Measured on {new Date(`${agent.date}T00:00:00Z`).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })} with {agent.agent} and {agent.model}, TokenSave {agent.tokensave}, {agent.tasks} tasks × {agent.repetitions} repetitions per setup after a warm-up, Linux x86-64. "With TokenSave and its agent rules" adds the guidance that <code>tokensave install</code> writes for Claude Code. Costs are the agent's own estimate. Method, per-task results and raw data: <a href={agent.source}>agent workflow benchmark in the CLI repository</a>.</p>
+  </section>
+
   <section class="card"><h2>Methodology and reproducibility</h2><p>Benchmark claims should link to the raw data, tested TokenSave and agent versions, hardware, corpus, task, baseline and exact commands. Compare equivalent work and report variance; distinguish measured results from estimates.</p>
   <p>The numbers displayed by the worldwide counter are community telemetry, not a controlled benchmark. They do not measure quality or guarantee savings for an individual project.</p></section>
   <p>See <a href="https://github.com/tokensave-dev/tokensave-cli/tree/master/benchmarks">the CLI repository's benchmark artifacts</a> for reproducible technical evaluations.</p>
 </SiteLayout>
+
+<style>
+  .bench-chart { margin: 1.5rem 0; }
+  .bench-chart svg { display: block; width: 100%; height: auto; max-width: 480px; }
+  .bench-chart .label { fill: var(--text); font-size: 22px; font-weight: 700; }
+  .bench-chart .value { fill: var(--text); font-size: 20px; }
+  .bench-chart .without { fill: var(--muted); }
+  .bench-chart .with { fill: var(--green); }
+  .bench-chart figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; }
+  .key { display: inline-block; width: .9em; height: .9em; vertical-align: -.1em; margin-right: .3em; }
+  .key-without { background: var(--muted); }
+  .key-with { background: var(--green); margin-left: .75em; }
+  .lang { color: var(--muted); font-weight: 400; }
+  .delta { color: var(--muted); }
+  /* Data tables: a named, focusable region that scrolls sideways on narrow screens. */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--border); border-radius: .65rem; }
+  .table-wrap table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .table-wrap th, .table-wrap td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .table-wrap th:first-child { text-align: left; white-space: normal; }
+  .table-wrap thead th { background: var(--card); }
+  .table-wrap tbody tr:last-child > * { border-bottom: 0; }
+  .table-wrap tfoot th, .table-wrap tfoot td { border-top: 2px solid var(--border); border-bottom: 0; font-weight: 700; }
+  .bench-details { margin: .5rem 0; }
+  .bench-details summary { cursor: pointer; color: var(--green); }
+  .bench-details summary:hover { color: var(--green-hover); }
+  .sources { color: var(--muted); font-size: .9rem; }
+  @media (forced-colors: active) {
+    .bench-chart .without, .key-without { fill: GrayText; background: GrayText; forced-color-adjust: none; }
+    .bench-chart .with, .key-with { fill: Highlight; background: Highlight; forced-color-adjust: none; }
+    .bench-chart .label, .bench-chart .value { fill: CanvasText; }
+  }
+</style>
