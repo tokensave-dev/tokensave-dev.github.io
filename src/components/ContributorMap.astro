@@ -3,7 +3,8 @@
 // (world-atlas, 1:110m) so no map library ships to the browser. Each country path carries
 // its ISO 3166-1 alpha-2 code in data-code; the counter script adds .is-contributor.
 // The map is decorative for assistive technology: the list of country names next to it
-// (#country-list in index.astro) carries the same information as text.
+// (#country-list in index.astro) carries the same information as text. Sighted pointer users
+// see a country's name in a tooltip on hover (or tap); Escape dismisses it (WCAG 1.4.13).
 import { feature } from "topojson-client";
 import { geoEqualEarth, geoPath } from "d3-geo";
 import countries from "i18n-iso-countries";
@@ -24,6 +25,28 @@ const paths = shapes.map((f: any) => ({
   d: path(f) ?? "",
 }));
 ---
-<svg class="contributor-map" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
-  {paths.map(({ code, name, d }) => <path d={d} data-code={code || undefined}><title>{name}</title></path>)}
-</svg>
+<div class="contributor-map-wrap">
+  <svg class="contributor-map" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+    {paths.map(({ code, name, d }) => <path d={d} data-code={code || undefined} data-name={name} />)}
+  </svg>
+  <div class="map-tooltip" aria-hidden="true" hidden></div>
+</div>
+<script>
+  for (const wrap of document.querySelectorAll<HTMLElement>(".contributor-map-wrap")) {
+    const tooltip = wrap.querySelector<HTMLElement>(".map-tooltip")!;
+    const hide = () => { tooltip.hidden = true; };
+    wrap.addEventListener("pointermove", (event) => {
+      const shape = (event.target as Element).closest?.("path[data-name]");
+      if (!shape) return hide();
+      const box = wrap.getBoundingClientRect();
+      tooltip.textContent = shape.getAttribute("data-name");
+      tooltip.hidden = false;
+      // Keep the centred tooltip inside the map so it never makes the page scroll sideways.
+      const half = tooltip.offsetWidth / 2;
+      tooltip.style.left = `${Math.min(Math.max(event.clientX - box.left, half), box.width - half)}px`;
+      tooltip.style.top = `${event.clientY - box.top}px`;
+    });
+    wrap.addEventListener("pointerleave", hide);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); });
+  }
+</script>
