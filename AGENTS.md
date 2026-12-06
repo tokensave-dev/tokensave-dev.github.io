@@ -69,3 +69,11 @@ Agents working in the other tokensave-dev repositories open an issue here, label
 - **Content:** start with the news in one or two sentences, then what changed, why it matters to users, and how to try or upgrade. Link the release, pull request or docs page for every claim. Mark pre-releases and preview features as such. Do not use `#` headings in the body (the page title is the only `h1`); start at `##`.
 - **Facts:** confirm versions, dates and features against the released artifacts or merged pull requests; do not announce unmerged work. Technical how-to content belongs in `tokensave-docs`; link to it instead of repeating it.
 - **Pull request:** branch `blog/<slug>`, title `blog: <post title>`, and `Closes #<issue>` in the description. Run `npm run build` and `npm test` before opening it.
+
+## Benchmarks
+
+Every benchmark shown on the site (the benchmarks page, the home page, blog posts) compares the same work done with TokenSave against the same work done without it.
+
+- **Baseline is "without TokenSave".** Run each task twice with the same agent, model, version, repository, prompt and settings: once with TokenSave enabled and once with it disabled. Show both results side by side and the difference between them.
+- **No result without its baseline.** Do not show TokenSave-only numbers (for example "uses 40k tokens") or compare against other tools in place of the no-TokenSave run.
+- **Same measures for both runs:** for example tokens, tool calls, cost, wall time and task success, with the number of runs and the variance. Link the raw data and exact commands, as the methodology section of `src/pages/benchmarks/index.astro` requires.
