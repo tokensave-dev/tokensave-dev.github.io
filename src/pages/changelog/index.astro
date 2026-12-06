@@ -1,6 +1,35 @@
 ---
+import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const entries = await Promise.all(
+  (await getCollection("changelog"))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
-<SiteLayout title="Changelog | TokenSave" description="TokenSave release notes and version history.">
-  <h1>Changelog</h1><p>For authoritative version-by-version release notes, see the <a href="https://github.com/aovestdipaperino/tokensave/releases">TokenSave GitHub releases</a>.</p>
+<SiteLayout title="Changelog | TokenSave" description="The latest changes to the TokenSave CLI and the TokenSave agent plugins.">
+  <h1>Changelog</h1>
+  <p>The latest release notes for each part of TokenSave. Earlier versions are in each repository's full changelog.</p>
+  {entries.map(({ entry, Content }) => (
+    <section class="changelog-entry" aria-labelledby={`changelog-${entry.id}`}>
+      <h2 id={`changelog-${entry.id}`}>{entry.data.product}{entry.data.version ? ` ${entry.data.version}` : ": unreleased changes"}</h2>
+      <p class="changelog-meta">
+        {entry.data.version ? "Released" : "Updated"} <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formatDate(entry.data.date)}</time>
+        {entry.data.releaseUrl && <> · <a href={entry.data.releaseUrl}>Release {entry.data.version} on GitHub</a></>}
+        {" "}· <a href={entry.data.sourceUrl}>Full {entry.data.product} changelog</a>
+      </p>
+      <Content />
+    </section>
+  ))}
 </SiteLayout>
+
+<style>
+  .changelog-entry { max-width: 80ch; margin-top: 2.5rem; }
+  .changelog-entry :global(h3) { margin-top: 1.75rem; }
+  .changelog-entry :global(li + li) { margin-top: .5rem; }
+  .changelog-meta { color: var(--muted); }
+  .changelog-entry :global(code) { overflow-wrap: anywhere; }
+</style>
