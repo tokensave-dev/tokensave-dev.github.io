@@ -1,0 +1,29 @@
+---
+// World map of contributing countries, drawn at build time from Natural Earth data
+// (world-atlas, 1:110m) so no map library ships to the browser. Each country path carries
+// its ISO 3166-1 alpha-2 code in data-code; the counter script adds .is-contributor.
+// The map is decorative for assistive technology: the list of country names next to it
+// (#country-list in index.astro) carries the same information as text.
+import { feature } from "topojson-client";
+import { geoEqualEarth, geoPath } from "d3-geo";
+import countries from "i18n-iso-countries";
+import atlas from "world-atlas/countries-110m.json";
+
+const width = 900;
+const height = 400;
+// Features without a numeric ISO code in Natural Earth that still have an alpha-2 code.
+const extraCodes: Record<string, string> = { Kosovo: "XK" };
+
+const land = feature(atlas as any, (atlas as any).objects.countries) as any;
+const shapes = land.features.filter((f: any) => f.properties.name !== "Antarctica");
+const projection = geoEqualEarth().fitExtent([[4, 4], [width - 4, height - 4]], { type: "FeatureCollection", features: shapes });
+const path = geoPath(projection).digits(0);
+const paths = shapes.map((f: any) => ({
+  code: (f.id && countries.numericToAlpha2(f.id)) || extraCodes[f.properties.name] || "",
+  name: f.properties.name as string,
+  d: path(f) ?? "",
+}));
+---
+<svg class="contributor-map" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+  {paths.map(({ code, name, d }) => <path d={d} data-code={code || undefined}><title>{name}</title></path>)}
+</svg>
