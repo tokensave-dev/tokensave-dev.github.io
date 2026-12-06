@@ -28,9 +28,6 @@ for (const route of pages) {
       const selector = "a[href], button, input, select, textarea, summary, video[controls], audio[controls], [tabindex]:not([tabindex='-1'])";
       const els = [...document.querySelectorAll(selector)].filter((el) => {
         if (el.closest("[hidden], [inert]") || el.disabled) return false;
-        // The content of a closed <details> (everything but its summary) is not focusable until it is opened.
-        const closed = el.closest("details:not([open])");
-        if (closed && !el.closest("summary")?.parentElement?.isSameNode(closed)) return false;
         const style = getComputedStyle(el);
         return style.visibility !== "hidden" && style.display !== "none" && el.getClientRects().length > 0 || el.classList.contains("skip");
       });
