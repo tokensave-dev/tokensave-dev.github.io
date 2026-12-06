@@ -97,12 +97,6 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
   /* The native controls are focused inside the video's shadow tree, where the host does not match :focus; ring the whole player while any control has focus. */
   .intro-video video:focus-within { outline:3px solid var(--focus); outline-offset:2px }
   .intro-video details { margin-top:.75rem }.intro-video summary { cursor:pointer; color:var(--green) }.intro-video summary:hover { color:var(--green-hover) }
-  /* Data tables (benchmarks): wrapped in a named, focusable region that scrolls sideways on narrow screens. */
-  .table-wrap { overflow-x:auto; margin:1rem 0; border:1px solid var(--border); border-radius:.65rem }
-  .table-wrap table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
-  .table-wrap th, .table-wrap td { padding:.5rem .75rem; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap }
-  .table-wrap th:first-child { text-align:left; white-space:normal }.table-wrap thead th { background:var(--card) }.table-wrap tr:last-child > * { border-bottom:0 }
-  .sources { color:var(--muted); font-size:.9rem }
   main.comparison-page { padding-top:0 }
   @media (max-width:700px) { .site-header { align-items:flex-start; flex-direction:column }.site-header nav { gap:.6rem 1rem }.header-end { align-items:flex-start; flex-direction:column }.hero { padding:3rem 0 2rem } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important } }
