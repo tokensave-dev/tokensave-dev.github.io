@@ -1,10 +1,106 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const gh = "https://github.com/tokensave-dev";
+
+// Public repositories of the tokensave-dev organization, checked on 6 December 2026.
+// Keep the responsibilities in line with the organization profile (tokensave-dev/.github).
+const repositories = [
+  { name: "tokensave-cli", does: "The tokensave command: indexing, sync, agent setup, upgrades and the MCP server it serves today.", start: "CLI bugs, commands and agent setup" },
+  { name: "tokensave-core", does: "The engine: indexing, code graph queries and context assembly, published as the tokensave-core crate.", start: "Parsing, search and graph quality" },
+  { name: "tokensave-mcp", does: "The MCP server and agent hooks, shared by the CLI and the native plugins. Under development.", start: "MCP tools and hook behaviour" },
+  { name: "tokensave-plugins", does: "Native agent plugins and their marketplace, starting with a Claude Code preview.", start: "Agent integrations" },
+  { name: "tokensave-docs", does: "The documentation site, docs.tokensave.dev.", start: "Guides, setup and troubleshooting pages" },
+  { name: "tokensave-dev.github.io", does: "This website, tokensave.dev: home page, comparisons, benchmarks, blog, changelog and community.", start: "Website content and accessibility" },
+  { name: "tokensave-lite-treesitters", does: "The lite tier of Tree-sitter grammars bundled with the CLI.", start: "Grammar coverage" },
+  { name: "tree-sitter-grammars-rs", does: "Pure-Rust Tree-sitter grammars, built without a C compiler.", start: "Grammar ports" },
+  { name: "tree-sitter-runtime-rs", does: "A Rust port of the Tree-sitter C runtime with the same C ABI.", start: "Runtime correctness and speed" },
+];
 ---
-<SiteLayout title="Community | TokenSave" description="Get support, contribute and follow the TokenSave project.">
-  <h1>TokenSave Community</h1><div class="grid">
-    <a class="card" href="https://github.com/tokensave-dev/tokensave-cli/issues"><h2>Get help</h2><p>Ask questions and report CLI issues.</p></a>
-    <a class="card" href="https://github.com/tokensave-dev"><h2>Contribute</h2><p>Explore the website, documentation, core and plugin repositories.</p></a>
-    <a class="card" href="https://github.com/sponsors/aovestdipaperino"><h2>Sponsor</h2><p>Support ongoing open-source development.</p></a>
-  </div>
+<SiteLayout title="Community | TokenSave" description="Where to get help with TokenSave, how to contribute to its repositories, how to follow the project and how to sponsor its maintainer.">
+  <h1>TokenSave Community</h1>
+  <p class="lead">TokenSave is developed in the open in the <a href={gh}>tokensave-dev GitHub organization</a>. Find where to ask, where to contribute and how to follow the project.</p>
+  <nav class="page-toc" aria-label="On this page">
+    <a href="#get-help">Get help</a>
+    <a href="#contribute">Contribute</a>
+    <a href="#follow">Follow</a>
+    <a href="#sponsor">Sponsor</a>
+  </nav>
+
+  <section aria-labelledby="get-help">
+    <h2 id="get-help">Get help</h2>
+    <ul class="help-list">
+      <li>
+        <h3>Questions and ideas</h3>
+        <p>Open an issue in <a href={`${gh}/tokensave-cli/issues`}>tokensave-cli issues</a>. Search existing issues first; your question may already be answered.</p>
+      </li>
+      <li>
+        <h3>CLI bugs</h3>
+        <p>Problems with the <code>tokensave</code> command, indexing or MCP tools: report them in <a href={`${gh}/tokensave-cli/issues`}>tokensave-cli issues</a> with your version (<code>tokensave --version</code>) and operating system.</p>
+      </li>
+      <li>
+        <h3>Agent integration problems</h3>
+        <p>Problems with a native agent plugin, such as the Claude Code plugin: <a href={`${gh}/tokensave-plugins/issues`}>tokensave-plugins issues</a>. For agents set up with <code>tokensave install</code>, use tokensave-cli issues.</p>
+      </li>
+      <li>
+        <h3>Documentation issues</h3>
+        <p>Mistakes or gaps on docs.tokensave.dev: <a href={`${gh}/tokensave-docs/issues`}>tokensave-docs issues</a>. For this website: <a href={`${gh}/tokensave-dev.github.io/issues`}>website issues</a>.</p>
+      </li>
+      <li class="security">
+        <h3>Security vulnerabilities</h3>
+        <p><strong>Never report a vulnerability in a public issue.</strong> Report it privately with a <a href={`${gh}/tokensave-cli/security/advisories/new`}>private security advisory for tokensave-cli</a>. The <a href={`${gh}/tokensave-cli/blob/master/SECURITY.md`}>TokenSave security policy</a> describes the process and the supported versions.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="contribute">
+    <h2 id="contribute">Contribute</h2>
+    <p>Each part of TokenSave lives in its own repository. Before you start, read the <a href={`${gh}/.github/blob/main/CONTRIBUTING.md`}>organization contribution guide</a>, the contributing guide of the repository you work on and the <a href={`${gh}/tokensave-cli/blob/master/CODE_OF_CONDUCT.md`}>code of conduct</a>.</p>
+    <ul class="repo-list" aria-label="TokenSave repositories">
+      {repositories.map((repo) => (
+        <li>
+          <h3><a href={`${gh}/${repo.name}`}>{repo.name}</a></h3>
+          <p>{repo.does}</p>
+          <p class="repo-start">Start with: <a href={`${gh}/${repo.name}/issues`} aria-label={`${repo.start}: ${repo.name} issues`}>{repo.start}</a></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="follow">
+    <h2 id="follow">Follow the project</h2>
+    <ul class="link-list">
+      <li><a href="/blog/">Blog</a>: announcements, releases and articles.</li>
+      <li><a href="/changelog/">Changelog</a>: the latest CLI and plugins release notes.</li>
+      <li><a href={`${gh}/tokensave-cli/releases`}>tokensave-cli releases</a>: every CLI release and release candidate.</li>
+      <li><a href={gh}>tokensave-dev on GitHub</a>: all repositories. Watch a repository to get notified of its releases.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="sponsor">
+    <h2 id="sponsor">Sponsor</h2>
+    <p>TokenSave is an independent open-source project. Your sponsorship supports its maintainer and helps fund ongoing development, maintenance, infrastructure and community support.</p>
+    <ul class="link-list">
+      <li><a href="https://github.com/sponsors/aovestdipaperino">Sponsor the maintainer on GitHub Sponsors</a></li>
+      <li><a href="https://ko-fi.com/aovestdipaperino">Support the maintainer on Ko-fi</a></li>
+    </ul>
+  </section>
 </SiteLayout>
+
+<style>
+  .lead { max-width: 72ch; }
+  .page-toc { margin: 1rem 0 0; }
+  section { margin-top: 2.5rem; }
+  .help-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+  .help-list li { background: var(--card); border: 1px solid var(--border); border-radius: .65rem; padding: 1rem 1.25rem; }
+  .help-list h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+  .help-list p { margin: 0; }
+  .help-list .security { border-left: 4px solid var(--green); }
+  .repo-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: .75rem 1rem; }
+  .repo-list li { border: 1px solid var(--border); border-radius: .65rem; padding: .85rem 1.1rem; }
+  .repo-list h3 { margin: 0 0 .25rem; font-size: 1rem; overflow-wrap: anywhere; }
+  .repo-list p { margin: 0; }
+  .repo-list .repo-start { margin-top: .35rem; color: var(--muted); }
+  .link-list { padding-left: 1.25rem; }
+  .link-list li + li { margin-top: .35rem; }
+</style>
