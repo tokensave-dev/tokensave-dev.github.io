@@ -59,3 +59,13 @@ tokensave.dev (`tokensave-dev.github.io` repository) and docs.tokensave.dev (`to
 - **No flash.** `ThemeInit.astro` applies the theme inline in `<head>`, before first paint, and sets `data-theme="dark|light"` on `<html>`. Style themes with `:root[data-theme="light"]`.
 - **Shared files.** `src/components/ThemeToggle.astro` and `src/components/ThemeInit.astro` must be byte-for-byte identical in both repositories: change them in both in the same change. Each site only sets `--theme-toggle-color` and `--theme-toggle-hover`.
 - **Shared palettes.** Dark: `#0d1117` background, `#161b22` panels, `#30363d` borders, `#e6edf3` text, `#9da7b1` muted, `#3fb950` green. Light: `#ffffff`, `#f6f8fa`, `#d0d7de`, `#1f2328`, `#59636e`, `#1a7f37`. Both themes must meet WCAG 2.2 AA contrast.
+
+## Blog posts
+
+Agents working in the other tokensave-dev repositories open an issue here, labelled `blog`, when something worth announcing happens (see the "Announcing changes" section of their `AGENTS.md`). Each such issue is resolved by one blog post.
+
+- **One Markdown file per post** in `src/content/blog/`. The file name is the URL slug (`/blog/<file-name>/`): lowercase, hyphenated, no date (for example `tokensave-8-release-candidates.md`).
+- **Front matter** (checked by `src/content.config.ts`): `title`, `description` (one sentence, used for the listing and meta description), `date` (`YYYY-MM-DD`), optional `author` (default "TokenSave maintainers"), optional `tags`, optional `draft: true` to keep a post out of the build.
+- **Content:** start with the news in one or two sentences, then what changed, why it matters to users, and how to try or upgrade. Link the release, pull request or docs page for every claim. Mark pre-releases and preview features as such. Do not use `#` headings in the body (the page title is the only `h1`); start at `##`.
+- **Facts:** confirm versions, dates and features against the released artifacts or merged pull requests; do not announce unmerged work. Technical how-to content belongs in `tokensave-docs`; link to it instead of repeating it.
+- **Pull request:** branch `blog/<slug>`, title `blog: <post title>`, and `Closes #<issue>` in the description. Run `npm run build` and `npm test` before opening it.
