@@ -84,7 +84,7 @@ tokensave init</code></pre>
       state.textContent = "Approximate community total; supplied by the separate TokenSave counter service.";
       const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
       // The counter reports regional-indicator flag emoji; turn each into its ISO 3166-1 alpha-2 code.
-      const codes = new Set();
+      const codes = new Set<string>();
       for (const flag of countries) {
         const codepoints = [...flag].map((character) => character.codePointAt(0));
         if (codepoints.length === 2 && codepoints.every((c) => c >= 0x1f1e6 && c <= 0x1f1ff)) {
