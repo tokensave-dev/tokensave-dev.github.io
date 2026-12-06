@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import ContributorMap from "../components/ContributorMap.astro";
 ---
 <SiteLayout title="TokenSave — Semantic code intelligence for AI agents" description="Fewer tokens. Fewer tool calls. 100% local. TokenSave gives coding agents a searchable semantic knowledge graph of your codebase.">
   <section class="hero">
@@ -33,7 +34,11 @@ import SiteLayout from "../layouts/SiteLayout.astro";
   <section class="counter" aria-labelledby="counter-heading">
     <h2 id="counter-heading" class="counter-heading">Community-reported tokens saved</h2>
     <strong id="counter-value" aria-live="polite">Loading…</strong>
-    <ul id="country-flags" class="flags" aria-label="Contributing countries" hidden></ul>
+    <div id="contributor-countries" class="contributors" hidden>
+      <ContributorMap />
+      <h3 id="country-list-heading" class="country-list-heading">Contributing countries</h3>
+      <ul id="country-list" class="country-list" aria-labelledby="country-list-heading"></ul>
+    </div>
     <small id="counter-state" aria-live="polite">Fetching the public community counter.</small>
   </section>
   <section class="grid" aria-label="Product features">
@@ -69,31 +74,35 @@ tokensave init</code></pre>
     const counterUrl = import.meta.env.PUBLIC_COUNTER_API_URL ?? "https://tokensave-counter.enzinol.workers.dev";
     const total = document.querySelector("#counter-value");
     const state = document.querySelector("#counter-state");
-    const flags = document.querySelector("#country-flags");
+    const contributors = document.querySelector("#contributor-countries");
+    const heading = document.querySelector("#country-list-heading");
+    const list = document.querySelector("#country-list");
     const format = new Intl.NumberFormat();
     try {
       const { total: value, countries } = await loadCommunityCounter(counterUrl);
       total.textContent = format.format(value);
       state.textContent = "Approximate community total; supplied by the separate TokenSave counter service.";
       const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+      // The counter reports regional-indicator flag emoji; turn each into its ISO 3166-1 alpha-2 code.
+      const codes = new Set();
       for (const flag of countries) {
         const codepoints = [...flag].map((character) => character.codePointAt(0));
-        const code = codepoints.length === 2
-            ? String.fromCharCode(codepoints[0] - 0x1f1e6 + 65) + String.fromCharCode(codepoints[1] - 0x1f1e6 + 65)
-            : "";
-        const name = code ? (countryNames.of(code) ?? code) : "Contributor country";
-        const item = document.createElement("li");
-        const emoji = document.createElement("span");
-        emoji.textContent = flag;
-        emoji.title = name;
-        emoji.setAttribute("role", "img");
-        emoji.setAttribute("aria-label", name);
-        item.append(emoji);
-        flags.append(item);
+        if (codepoints.length === 2 && codepoints.every((c) => c >= 0x1f1e6 && c <= 0x1f1ff)) {
+          codes.add(codepoints.map((c) => String.fromCharCode(c - 0x1f1e6 + 65)).join(""));
+        }
       }
-      if (flags.childElementCount) {
-        flags.setAttribute("aria-label", `Contributing countries (${flags.childElementCount})`);
-        flags.removeAttribute("hidden");
+      for (const code of codes) {
+        for (const shape of contributors.querySelectorAll(`[data-code="${code}"]`)) shape.classList.add("is-contributor");
+      }
+      const names = [...codes].map((code) => countryNames.of(code) ?? code).sort((x, y) => x.localeCompare(y, "en"));
+      for (const name of names) {
+        const item = document.createElement("li");
+        item.textContent = name;
+        list.append(item);
+      }
+      if (names.length) {
+        heading.textContent = `Contributing countries (${names.length})`;
+        contributors.removeAttribute("hidden");
       }
     } catch {
       if (total.textContent === "Loading…") {
