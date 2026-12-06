@@ -84,10 +84,13 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:1rem; margin:2rem 0 }.card { background:var(--card); border:1px solid var(--border); border-radius:.65rem; padding:1.25rem }.card h2,.card h3 { margin-top:0 } h1,h2,h3 { line-height:1.25 } pre,code { background:var(--card); border-radius:.25rem } pre { padding:1rem; overflow-x:auto } code { padding:.1rem .3rem } pre code { background:transparent; padding:0 } pre.astro-code { background-color:var(--card)!important }
   /* Shiki uses one dark theme (github-light-default fails contrast on --card), so code blocks stay dark in the light theme. */
   [data-theme="light"] pre.astro-code { background-color:#161b22!important; color:#e6edf3 }
-  .counter { text-align:center; border:1px solid var(--border); border-radius:.65rem; padding:1.5rem; margin:2rem auto; max-width:700px; background:var(--card) }.counter-heading { font-size:1rem; font-weight:400; margin:0 }.counter strong { display:block; font-size:clamp(2rem,7vw,3rem); color:var(--green); font-variant-numeric:tabular-nums }.flags { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem; margin:.75rem 0 0; padding:0; list-style:none }
-  /* Flags: larger than the text, and magnified on hover (transform, so neighbours do not move). */
-  .flags { font-size:1.75rem; line-height:1.2 }.flags span { display:inline-block; transition:transform .15s ease-out }
-  @media (hover:hover) { .flags span:hover { transform:scale(1.8); position:relative; z-index:1 } }
+  .counter { text-align:center; border:1px solid var(--border); border-radius:.65rem; padding:1.5rem; margin:2rem auto; max-width:700px; background:var(--card) }.counter-heading { font-size:1rem; font-weight:400; margin:0 }.counter strong { display:block; font-size:clamp(2rem,7vw,3rem); color:var(--green); font-variant-numeric:tabular-nums }
+  /* Contributor map: contributing countries filled green, the rest neutral. Fill contrast is >= 3:1 in both
+     themes (dark #3fb950 vs #30363d 4.8:1; light #1a7f37 vs #d0d7de 3.5:1). The list below repeats it as text. */
+  .contributors { margin-top:1rem }.contributor-map { display:block; width:100%; height:auto }
+  .contributor-map path { fill:var(--border); stroke:var(--card); stroke-width:.5 }.contributor-map path.is-contributor { fill:var(--green) }
+  .country-list-heading { font-size:1rem; font-weight:400; margin:.75rem 0 .25rem }
+  .country-list { display:flex; justify-content:center; flex-wrap:wrap; gap:.25rem 1rem; margin:0; padding:0; list-style:none; color:var(--muted) }
   /* Home page introduction video: 16:9, as wide as the counter's column allows, transcript below. */
   .intro-video { max-width:900px; margin:0 auto 2rem }.intro-video h2 { text-align:center }
   .intro-video video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#000; border:1px solid var(--border); border-radius:.65rem }
@@ -97,5 +100,5 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
   main.comparison-page { padding-top:0 }
   @media (max-width:700px) { .site-header { align-items:flex-start; flex-direction:column }.site-header nav { gap:.6rem 1rem }.header-end { align-items:flex-start; flex-direction:column }.hero { padding:3rem 0 2rem } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important } }
-  @media (forced-colors: active) { :focus-visible { outline-color:Highlight } nav a[aria-current] { text-decoration-color:currentColor } }
+  @media (forced-colors: active) { :focus-visible { outline-color:Highlight } nav a[aria-current] { text-decoration-color:currentColor }.contributor-map path { fill:Canvas; stroke:CanvasText }.contributor-map path.is-contributor { fill:Highlight } }
 </style>
