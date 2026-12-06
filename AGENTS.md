@@ -78,3 +78,11 @@ Agents working in the other tokensave-dev repositories open an issue here, label
 - **Front matter** (checked by `src/content.config.ts`): `product`, `version` (omit it while nothing is released), `date` (`YYYY-MM-DD`), optional `releaseUrl` (the GitHub release), `sourceUrl` (the full `CHANGELOG.md`) and `order` (position on the page).
 - **CLI:** show the latest stable release only, not release candidates or `[Unreleased]`.
 - **Content:** copy the section's body, change its headings to `###` (the product name is the `h2`), and make relative links absolute, pinned to the release tag.
+
+## Benchmarks
+
+Every benchmark shown on the site (the benchmarks page, the home page, blog posts) compares the same work done with TokenSave against the same work done without it.
+
+- **Baseline is "without TokenSave".** Run each task twice with the same agent, model, version, repository, prompt and settings: once with TokenSave enabled and once with it disabled. Show both results side by side and the difference between them.
+- **No result without its baseline.** Do not show TokenSave-only numbers (for example "uses 40k tokens") or compare against other tools in place of the no-TokenSave run.
+- **Same measures for both runs:** for example tokens, tool calls, cost, wall time and task success, with the number of runs and the variance. Link the raw data and exact commands, as the methodology section of `src/pages/benchmarks/index.astro` requires.
