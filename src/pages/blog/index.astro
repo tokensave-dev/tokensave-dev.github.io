@@ -1,7 +1,33 @@
 ---
+import { getCollection } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
 <SiteLayout title="Blog | TokenSave" description="Announcements and articles from the TokenSave project.">
-  <h1>TokenSave Blog</h1><p>Product news and technical articles are published with the project releases.</p>
+  <h1>TokenSave Blog</h1>
+  <p>Product news, releases and technical articles from the TokenSave project.</p>
+  {posts.length > 0 ? (
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li class="card">
+          <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+          <p class="post-meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time></p>
+          <p>{post.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p>No posts yet.</p>
+  )}
   <section class="card"><h2>Follow development</h2><p><a href="https://github.com/aovestdipaperino/tokensave/discussions">GitHub Discussions</a> · <a href="https://github.com/aovestdipaperino/tokensave/releases">GitHub releases</a></p></section>
 </SiteLayout>
+
+<style>
+  .post-list { list-style: none; padding: 0; display: grid; gap: 1rem; margin: 2rem 0; }
+  .post-list h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+  .post-meta { margin: 0 0 .5rem; color: var(--muted); }
+</style>

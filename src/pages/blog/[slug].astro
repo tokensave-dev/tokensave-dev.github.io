@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date;
+const formatted = date.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+---
+<SiteLayout title={`${post.data.title} | TokenSave Blog`} description={post.data.description}>
+  <Fragment slot="head">
+    <meta property="og:title" content={post.data.title} />
+    <meta property="og:description" content={post.data.description} />
+    <meta property="og:type" content="article" />
+  </Fragment>
+  <article class="post">
+    <p class="post-back"><a href="/blog/">All posts</a></p>
+    <h1>{post.data.title}</h1>
+    <p class="post-meta"><time datetime={date.toISOString().slice(0, 10)}>{formatted}</time> · {post.data.author}</p>
+    <Content />
+  </article>
+</SiteLayout>
+
+<style>
+  .post { max-width: 72ch; }
+  .post-meta { color: var(--muted); }
+  .post-back { margin-bottom: 0; }
+</style>
