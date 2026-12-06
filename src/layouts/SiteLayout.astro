@@ -85,6 +85,9 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
   /* Shiki uses one dark theme (github-light-default fails contrast on --card), so code blocks stay dark in the light theme. */
   [data-theme="light"] pre.astro-code { background-color:#161b22!important; color:#e6edf3 }
   .counter { text-align:center; border:1px solid var(--border); border-radius:.65rem; padding:1.5rem; margin:2rem auto; max-width:700px; background:var(--card) }.counter-heading { font-size:1rem; font-weight:400; margin:0 }.counter strong { display:block; font-size:clamp(2rem,7vw,3rem); color:var(--green); font-variant-numeric:tabular-nums }.flags { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem; margin:.75rem 0 0; padding:0; list-style:none }
+  /* Flags: larger than the text, and magnified on hover (transform, so neighbours do not move). */
+  .flags { font-size:1.75rem; line-height:1.2 }.flags span { display:inline-block; transition:transform .15s ease-out }
+  @media (hover:hover) { .flags span:hover { transform:scale(1.8); position:relative; z-index:1 } }
   main.comparison-page { padding-top:0 }
   @media (max-width:700px) { .site-header { align-items:flex-start; flex-direction:column }.site-header nav { gap:.6rem 1rem }.header-end { align-items:flex-start; flex-direction:column }.hero { padding:3rem 0 2rem } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important } }
