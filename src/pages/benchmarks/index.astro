@@ -1,10 +1,99 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
+// Figures summarised from the benchmark reports in the CLI repository (tokensave-dev/tokensave-cli, benchmarks/).
+// Update them together with the report they come from; each section links its source.
+const raw = "https://github.com/tokensave-dev/tokensave-cli/blob/master/benchmarks";
 ---
-<SiteLayout title="Benchmarks | TokenSave" description="Benchmark methodology and evidence for TokenSave.">
+<SiteLayout title="Benchmarks | TokenSave" description="A summary of TokenSave's published benchmarks: agent task scores and tokens, indexing and query speed, tool-definition footprint and memory use.">
   <h1>Benchmarks</h1>
-  <p>Performance and token-saving results depend on repository, agent, model, task and configuration. We do not present a single number as a universal guarantee.</p>
+  <p>Performance and token-saving results depend on repository, agent, model, task and configuration. We do not present a single number as a universal guarantee. Below is a summary of the published benchmark runs; each section links to its full report and raw data.</p>
+
+  <section aria-labelledby="agent-tasks">
+    <h2 id="agent-tasks">Agent tasks: score and tokens</h2>
+    <p>tsbench gives an agent 96 tasks across 12 categories (navigation, refactoring, bug fixing, code generation, tests, review, audit, git, explanation, documentation, configuration and data analysis) on a synthetic project, and grades each answer 0–2. Run on 25 May 2026 with Claude Opus 4.7.</p>
+    <div class="table-wrap" role="region" aria-label="tsbench results" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Metric</th><th scope="col">TokenSave</th><th scope="col">token-savior v4.0</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Score</th><td>184 / 192 (95.8%)</td><td>188 / 192 (97.9%)</td></tr>
+          <tr><th scope="row">Tasks at full credit</th><td>90 of 96</td><td>92 of 96</td></tr>
+          <tr><th scope="row">Active tokens per task</th><td>695</td><td>3,395</td></tr>
+          <tr><th scope="row">Cache-creation tokens per task</th><td>18,589</td><td>2,560</td></tr>
+          <tr><th scope="row">Wall time per task</th><td>18.1 s</td><td>18.9 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>All 96 tasks completed, with no timeouts or harness errors.</li>
+      <li>TokenSave used about 5× fewer active tokens per task. Its cache-creation tokens were higher because the run could not use the <code>--bare</code> mode that token-savior's published numbers use.</li>
+      <li>The benchmark, its prompts and its grading were designed around token-savior's tools; this was TokenSave's first, untuned run. Most lost points come from tools that behave differently from what the grader expects (dead-code candidates, where an inserted function goes).</li>
+    </ul>
+    <p class="sources">Sources: <a href={`${raw}/tsbench/SUMMARY.md`}>tsbench summary</a>, <a href={`${raw}/tsbench/README.md`}>how the run was set up</a>.</p>
+  </section>
+
+  <section aria-labelledby="index-speed">
+    <h2 id="index-speed">Indexing and query speed</h2>
+    <p>TokenSave and token-savior indexed the same clone of <a href="https://github.com/fastapi/fastapi">FastAPI</a> (3.6 MiB of Python), then answered the same random sample of symbol queries. Measured on 25 May 2026.</p>
+    <div class="table-wrap" role="region" aria-label="FastAPI indexing and query results" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Metric</th><th scope="col">TokenSave</th><th scope="col">token-savior</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cold index</th><td>2.15 s</td><td>6.21 s</td></tr>
+          <tr><th scope="row">Warm reindex</th><td>1.36 s</td><td>1.58 s</td></tr>
+          <tr><th scope="row">Symbols / graph nodes</th><td>29,019</td><td>2,740</td></tr>
+          <tr><th scope="row">Change impact, average</th><td>0.57 ms</td><td>24.37 ms</td></tr>
+          <tr><th scope="row">Get function source, average</th><td>0.12 ms</td><td>0.13 ms</td></tr>
+          <tr><th scope="row">Find symbol, average</th><td>0.136 ms</td><td>0.004 ms</td></tr>
+          <tr><th scope="row">Peak memory, cold index</th><td>146.5 MiB</td><td>65.4 MiB</td></tr>
+          <tr><th scope="row">Index size on disk</th><td>28.6 MiB</td><td>5.2 MiB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>TokenSave indexes about 3× faster and answers "what does this change affect" about 40× faster, but stores a graph about 10× larger, so it uses more memory and disk.</li>
+      <li>Query times are the time spent inside each tool. Memory is measured differently for the two tools (whole process for TokenSave, Python heap only for token-savior), so compare it only as an order of magnitude.</li>
+    </ul>
+    <p class="sources">Source: <a href={`${raw}/comparison-report.md`}>comparison report</a> (<a href={`${raw}/comparison-results.json`}>raw data</a>).</p>
+  </section>
+
+  <section aria-labelledby="footprint">
+    <h2 id="footprint">Context cost of the tools</h2>
+    <p>Every MCP tool an agent can call adds its description to the agent's context. Measured with TokenSave 7.17.0 on its own repository, on Windows 11 with 8 CPUs; token counts use OpenAI's <code>o200k_base</code> tokenizer.</p>
+    <div class="table-wrap" role="region" aria-label="MCP tool footprint" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Tool set</th><th scope="col">Tools</th><th scope="col">Tool list</th><th scope="col">Server instructions</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Core (default)</th><td>12</td><td>5,072 tokens</td><td>390 tokens</td></tr>
+          <tr><th scope="row">Full</th><td>86</td><td>21,834 tokens</td><td>212 tokens</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>The server answers its first request in a median of 84 ms without an index and 299 ms with one.</li>
+      <li>Typical search and context queries returned 0.2–2 KB and took a median of about 165 ms end to end.</li>
+      <li>Indexing the TokenSave repository took 35 s and produced a 116 MB index.</li>
+    </ul>
+    <p class="sources">Source: <a href={`${raw}/mcp-footprint/results.json`}>footprint results</a>.</p>
+  </section>
+
+  <section aria-labelledby="memory">
+    <h2 id="memory">Memory use</h2>
+    <p>The <code>memory_usage</code> setting trades indexing speed for memory. A full index of a small synthetic project (96 Rust and Python files) peaked at:</p>
+    <div class="table-wrap" role="region" aria-label="Memory profiles" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Profile</th><th scope="col">Peak memory</th><th scope="col">Time</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">performance</th><td>320 MiB</td><td>2.5 s</td></tr>
+          <tr><th scope="row">balanced</th><td>115 MiB</td><td>2.9 s</td></tr>
+          <tr><th scope="row">low</th><td>81 MiB</td><td>3.1 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Measured on 19 October 2026 under Linux (WSL2) with 8 CPUs, using debug builds, so the times are only relative. This is a small workload; memory still grows with the size of the repository, and the setting is not a hard cap.</p>
+    <p class="sources">Source: <a href={`${raw}/memory-profiles.md`}>memory profiles</a> (<a href={`${raw}/memory-profile-results.json`}>raw data</a>).</p>
+  </section>
+
   <section class="card"><h2>Methodology and reproducibility</h2><p>Benchmark claims should link to the raw data, tested TokenSave and agent versions, hardware, corpus, task, baseline and exact commands. Compare equivalent work and report variance; distinguish measured results from estimates.</p>
-  <p>The numbers displayed by the worldwide counter are community telemetry, not a controlled benchmark. They do not measure quality or guarantee savings for an individual project.</p></section>
-  <p>See <a href="https://github.com/aovestdipaperino/tokensave/tree/master/benchmarks">the CLI repository's benchmark artifacts</a> for reproducible technical evaluations.</p>
+  <p>The numbers displayed by the worldwide counter are community telemetry, not a controlled benchmark. They do not measure quality or guarantee savings for an individual project.</p>
+  <p>The full reports, scripts and further engineering measurements are in <a href="https://github.com/tokensave-dev/tokensave-cli/tree/master/benchmarks">the CLI repository's benchmarks folder</a>.</p></section>
 </SiteLayout>
