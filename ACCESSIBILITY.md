@@ -21,7 +21,7 @@ This document describes the accessibility goals of the TokenSave website, how th
 | Tables | Comparison tables use `<th scope="col">` and `<th scope="row">`; every wide table sits in a named, focusable `role="region"` that scrolls horizontally | `src/comparisons/*.html` |
 | Code blocks | `pre` blocks are focusable so they can be scrolled with the keyboard; the install snippet is a labelled region | Shiki default, `src/pages/index.astro` |
 | Video | The home page introduction video has native controls, never autoplays, has English captions on by default (`public/video/tokensave-intro.en.vtt`), a full transcript in a `details` element below it, and a download link as fallback. A 3 px focus ring surrounds the player while any of its built-in controls has focus | `src/pages/index.astro`, `SiteLayout.astro` |
-| Dynamic content | Counter total and status are `aria-live="polite"`; country flags are a named list of `role="img"` items named via `Intl.DisplayNames` | `src/pages/index.astro` |
+| Dynamic content | Counter total and status are `aria-live="polite"`; contributing countries are a named, sorted list of country names (via `Intl.DisplayNames`); the world map above it fills the same countries in green (≥ 3:1 against the other countries in both themes, `Highlight` in forced-colours mode) and is `aria-hidden` because the list carries the same information | `src/pages/index.astro` |
 | Motion | `prefers-reduced-motion: reduce` disables all transitions and animations | `SiteLayout.astro` |
 | Reflow | No horizontal page scrolling at 320 CSS px, at 200% text size or with WCAG 1.4.12 text spacing; wide tables and code scroll inside their own region | Tested in `tests/a11y/layout.spec.js` |
 | Colour scheme | Dark and light themes with matching `color-scheme`. By default the site follows `prefers-color-scheme`. A theme toggle in the header (a native `<button>` named "Switch to light theme" or "Switch to dark theme") shows a sun in the dark theme and a moon in the light theme; the choice is stored in `localStorage` and applied before first paint, and switching back to the system theme clears it. Same control and palettes as docs.tokensave.dev | `SiteLayout.astro`, `src/components/ThemeToggle.astro`, `src/components/ThemeInit.astro` |
@@ -64,7 +64,7 @@ npm run lighthouse                # Lighthouse CI against dist/
 
 ## Known limitations
 
-- **Emoji flags.** The names of country flags come from the browser's `Intl.DisplayNames`. Some screen readers may also read the emoji itself.
+- **Small countries on the contributor map.** The map is drawn at 1:110m scale, so very small countries (for example Singapore or Malta) have no shape on it. They still appear in the list of contributing countries below the map.
 - **Small type on comparison pages.** The migrated comparison pages use small type (down to about 10 px) on desktop. Text scales with browser zoom and text settings (WCAG 1.4.4 is met), and the smallest labels are raised to at least 12 px on phones, but desktop reading comfort could be better.
 - **Third-party analytics.** Comparison pages load Google Analytics. It is not part of the accessible interface, but it is outside our control.
 - **Video audio description not reviewed.** The introduction video's narration describes its content and the transcript reproduces it, but nobody has yet checked that the visuals show nothing the narration leaves out (WCAG 1.2.5).
