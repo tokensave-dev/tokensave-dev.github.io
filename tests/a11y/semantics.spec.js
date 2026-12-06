@@ -42,7 +42,8 @@ test.describe("community counter", () => {
     await expect(page.locator("#counter-value")).toHaveText(/1.?234.?567/);
     // Duplicates are counted once; names are sorted.
     const list = page.getByRole("list", { name: "Contributing countries (2)" });
-    await expect(list).toBeVisible();
+    await expect(list).toBeAttached();
+    await expect(page.getByRole("heading", { name: "Contributing countries (2)" })).toBeVisible();
     await expect(list.getByRole("listitem")).toHaveText(["Italy", "Japan"]);
     // The map repeats the list visually and is hidden from assistive technology.
     const map = page.locator("svg.contributor-map");
@@ -52,6 +53,23 @@ test.describe("community counter", () => {
     await expect(map.locator('path[data-code="IT"]')).toHaveClass(/is-contributor/);
     await expect(map.locator('path[data-code="JP"]')).toHaveClass(/is-contributor/);
     await expect(map.locator('path[data-code="FR"]')).not.toHaveClass(/is-contributor/);
+    // Names on the map are visually hidden in the list and shown in a tooltip on hover instead.
+    await expect(list.getByRole("listitem").first()).toHaveClass(/visually-hidden/);
+    const tooltip = page.locator(".map-tooltip");
+    await expect(tooltip).toBeHidden();
+    await map.locator('path[data-code="BR"]').hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveText("Brazil");
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+  });
+
+  test("keeps countries too small for the map visible by name", async ({ page }) => {
+    await stubNetwork(page, { total: 1, flags: ["🇸🇬", "🇮🇹"] });
+    await page.goto("/");
+    const list = page.getByRole("list", { name: "Contributing countries (2)" });
+    await expect(list.getByText("Italy")).toHaveClass(/visually-hidden/);
+    await expect(list.getByText("Singapore")).toBeVisible();
   });
 
   test("announces when the counter is unavailable", async ({ page }) => {

@@ -53,7 +53,7 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
       <p>TokenSave — semantic code intelligence for AI coding agents.</p>
       <nav aria-label="Footer navigation">
         <a href="https://docs.tokensave.dev/">Documentation</a>
-        <a href="https://github.com/tokensave-dev/tokensave-cli">GitHub</a>
+        <a href="https://github.com/tokensave-dev">GitHub</a>
         <a href="/community/">Community</a>
         <a href="/accessibility/">Accessibility</a>
       </nav>
@@ -86,8 +86,10 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
   [data-theme="light"] pre.astro-code { background-color:#161b22!important; color:#e6edf3 }
   .counter { text-align:center; border:1px solid var(--border); border-radius:.65rem; padding:1.5rem; margin:2rem auto; max-width:700px; background:var(--card) }.counter-heading { font-size:1rem; font-weight:400; margin:0 }.counter strong { display:block; font-size:clamp(2rem,7vw,3rem); color:var(--green); font-variant-numeric:tabular-nums }
   /* Contributor map: contributing countries filled green, the rest neutral. Fill contrast is >= 3:1 in both
-     themes (dark #3fb950 vs #30363d 4.8:1; light #1a7f37 vs #d0d7de 3.5:1). The list below repeats it as text. */
-  .contributors { margin-top:1rem }.contributor-map { display:block; width:100%; height:auto }
+     themes (dark #3fb950 vs #30363d 4.8:1; light #1a7f37 vs #d0d7de 3.5:1). Country names appear in a tooltip on
+     hover; the list below repeats them for screen readers and shows countries too small to draw. */
+  .contributors { margin-top:1rem }.contributor-map-wrap { position:relative }.contributor-map { display:block; width:100%; height:auto }
+  .map-tooltip { position:absolute; transform:translate(-50%, calc(-100% - .6rem)); pointer-events:none; white-space:nowrap; padding:.2rem .5rem; border:1px solid var(--border); border-radius:.4rem; background:var(--bg); color:var(--text); font-size:.85rem }
   .contributor-map path { fill:var(--border); stroke:var(--card); stroke-width:.5 }.contributor-map path.is-contributor { fill:var(--green) }
   .country-list-heading { font-size:1rem; font-weight:400; margin:.75rem 0 .25rem }
   .country-list { display:flex; justify-content:center; flex-wrap:wrap; gap:.25rem 1rem; margin:0; padding:0; list-style:none; color:var(--muted) }
