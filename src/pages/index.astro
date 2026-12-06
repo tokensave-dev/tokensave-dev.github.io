@@ -94,10 +94,16 @@ tokensave init</code></pre>
       for (const code of codes) {
         for (const shape of contributors.querySelectorAll(`[data-code="${code}"]`)) shape.classList.add("is-contributor");
       }
-      const names = [...codes].map((code) => countryNames.of(code) ?? code).sort((x, y) => x.localeCompare(y, "en"));
-      for (const name of names) {
+      // Names show on the map as a hover tooltip; the list keeps them for screen readers. Countries too
+      // small to have a shape on the map (for example Singapore) stay visible in the list.
+      const entries = [...codes]
+          .map((code) => ({ name: countryNames.of(code) ?? code, onMap: !!contributors.querySelector(`[data-code="${code}"]`) }))
+          .sort((x, y) => x.name.localeCompare(y.name, "en"));
+      const names = entries.map(({ name }) => name);
+      for (const { name, onMap } of entries) {
         const item = document.createElement("li");
         item.textContent = name;
+        if (onMap) item.classList.add("visually-hidden");
         list.append(item);
       }
       if (names.length) {
