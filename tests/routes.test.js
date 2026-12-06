@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 test("legacy comparison hub and all eight public comparison routes are preserved", () => {
   const routes = [
@@ -48,5 +48,22 @@ test("counter integration remains public read-only and attribution is retained",
   const config = readFileSync("astro.config.mjs", "utf8");
   for (const route of ["/docs/", "/docs/reference/cli/", "/docs/getting-started/installation/"]) {
     assert.ok(config.includes(`"${route}": "https://docs.tokensave.dev${route.slice(5)}"`), `missing redirect for ${route}`);
+  }
+});
+
+test("blog posts have the required front matter", () => {
+  const dir = "src/content/blog";
+  const posts = readdirSync(dir).filter((name) => name.endsWith(".md"));
+  assert.ok(posts.length > 0, "expected at least one blog post");
+  for (const name of posts) {
+    assert.match(name, /^[a-z0-9]+(-[a-z0-9]+)*\.md$/, `${name}: slug must be lowercase and hyphenated`);
+    const source = readFileSync(`${dir}/${name}`, "utf8");
+    const frontMatter = source.match(/^---\n([\s\S]*?)\n---\n/)?.[1];
+    assert.ok(frontMatter, `${name}: missing front matter`);
+    for (const field of ["title", "description", "date"]) {
+      assert.match(frontMatter, new RegExp(`^${field}:\\s*\\S`, "m"), `${name}: missing ${field}`);
+    }
+    assert.match(frontMatter, /^date:\s*\d{4}-\d{2}-\d{2}\s*$/m, `${name}: date must be YYYY-MM-DD`);
+    assert.doesNotMatch(source.slice(source.indexOf("\n---\n") + 5), /^# /m, `${name}: use ## headings; the title is the h1`);
   }
 });
