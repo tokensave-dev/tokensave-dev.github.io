@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-06",
+  "model": "Claude Sonnet 5.5",
+  "agent": "Claude Code 2.1.337",
+  "tokensave": "7.19.1",
+  "tasks": 11,
+  "repetitions": 5,
+  "trials_per_setup": 55,
+  "setups": [
+    {
+      "id": "baseline",
+      "label": "Without TokenSave",
+      "correct": 52,
+      "wall_s": 550,
+      "cost_usd": 1.19,
+      "median_input_tokens": 46296
+    },
+    {
+      "id": "tokensave",
+      "label": "With TokenSave",
+      "correct": 55,
+      "wall_s": 620,
+      "cost_usd": 1.25,
+      "median_input_tokens": 58066
+    },
+    {
+      "id": "tokensave-guided",
+      "label": "With TokenSave and its agent rules",
+      "correct": 55,
+      "wall_s": 654,
+      "cost_usd": 1.29,
+      "median_input_tokens": 66702
+    }
+  ],
+  "source": "https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/AGENT-WORKFLOW-BENCHMARK.md"
+}
