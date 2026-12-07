@@ -1,11 +1,12 @@
 ---
 product: TokenSave benchmarks
+versioned: false
 date: 2026-12-07
 sourceUrl: https://github.com/tokensave-dev/tokensave-benchmarks/blob/main/CHANGELOG.md
 order: 3
 ---
 
-No benchmark release has been tagged yet. The changes below are on the `main` branch of [tokensave-benchmarks](https://github.com/tokensave-dev/tokensave-benchmarks) ([pull request #1](https://github.com/tokensave-dev/tokensave-benchmarks/pull/1)).
+The benchmark suite is not versioned: it runs from the `main` branch of [tokensave-benchmarks](https://github.com/tokensave-dev/tokensave-benchmarks), and every result records the exact build and hardware it ran on. The latest changes on `main` ([pull request #1](https://github.com/tokensave-dev/tokensave-benchmarks/pull/1)):
 
 ### Added
 
