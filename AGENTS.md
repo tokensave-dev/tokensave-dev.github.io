@@ -72,9 +72,9 @@ Agents working in the other tokensave-dev repositories open an issue here, label
 
 ## Changelog
 
-`/changelog/` shows the latest release of the TokenSave CLI and of the TokenSave plugins. The CLI and plugins repositories update it as part of each release (see the "Changelog and releases" rules in their `AGENTS.md`).
+`/changelog/` shows the latest release of the TokenSave CLI, the TokenSave plugins and the TokenSave benchmarks. Those repositories update it as part of each release (see the changelog and release rules in their `AGENTS.md`).
 
-- **One Markdown file per product** in `src/content/changelog/`: `cli.md` (tokensave-cli) and `plugins.md` (tokensave-plugins). Each holds only the latest section of that repository's `CHANGELOG.md`, replaced on every release; older versions stay in the repository.
+- **One Markdown file per product** in `src/content/changelog/`: `cli.md` (`tokensave-cli`), `plugins.md` (`tokensave-plugins`) and `benchmarks.md` (`tokensave-benchmarks`). Each holds only the latest section of that repository's `CHANGELOG.md`, replaced on every release; older versions stay in the repository.
 - **Front matter** (checked by `src/content.config.ts`): `product`, `version` (omit it while nothing is released), `date` (`YYYY-MM-DD`), optional `releaseUrl` (the GitHub release), `sourceUrl` (the full `CHANGELOG.md`) and `order` (position on the page).
 - **CLI:** show the latest stable release only, not release candidates or `[Unreleased]`.
 - **Content:** copy the section's body, change its headings to `###` (the product name is the `h2`), and make relative links absolute, pinned to the release tag.
