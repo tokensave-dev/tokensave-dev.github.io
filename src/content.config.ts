@@ -19,11 +19,13 @@ const blog = defineCollection({
 // Latest changelog per product, shown on /changelog/: one Markdown file per product in
 // src/content/changelog/ (cli.md, plugins.md, benchmarks.md). Each holds only the latest released section,
 // copied from that repository's CHANGELOG.md when it releases. Omit version for unreleased changes.
+// Set versioned: false for a product that is never released (benchmarks): it shows its latest changes on main.
 const changelog = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/changelog" }),
   schema: z.object({
     product: z.string(),
     version: z.string().optional(),
+    versioned: z.boolean().default(true),
     date: z.coerce.date(),
     releaseUrl: z.url().optional(),
     sourceUrl: z.url(),
