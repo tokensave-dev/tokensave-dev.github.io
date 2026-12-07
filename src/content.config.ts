@@ -17,7 +17,7 @@ const blog = defineCollection({
 });
 
 // Latest changelog per product, shown on /changelog/: one Markdown file per product in
-// src/content/changelog/ (cli.md, plugins.md). Each holds only the latest released section,
+// src/content/changelog/ (cli.md, plugins.md, benchmarks.md). Each holds only the latest released section,
 // copied from that repository's CHANGELOG.md when it releases. Omit version for unreleased changes.
 const changelog = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/changelog" }),
