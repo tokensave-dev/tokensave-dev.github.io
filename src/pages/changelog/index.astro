@@ -15,7 +15,7 @@ const formatDate = (date: Date) =>
   <p>The latest release notes for each part of TokenSave. Earlier versions are in each repository's full changelog.</p>
   {entries.map(({ entry, Content }) => (
     <section class="changelog-entry" aria-labelledby={`changelog-${entry.id}`}>
-      <h2 id={`changelog-${entry.id}`}>{entry.data.product}{entry.data.version ? ` ${entry.data.version}` : ": unreleased changes"}</h2>
+      <h2 id={`changelog-${entry.id}`}>{entry.data.product}{entry.data.version ? ` ${entry.data.version}` : entry.data.versioned ? ": unreleased changes" : ""}</h2>
       <p class="changelog-meta">
         {entry.data.version ? "Released" : "Updated"} <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formatDate(entry.data.date)}</time>
         {entry.data.releaseUrl && <> · <a href={entry.data.releaseUrl}>Release {entry.data.version} on GitHub</a></>}
