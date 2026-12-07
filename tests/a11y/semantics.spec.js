@@ -53,8 +53,8 @@ test.describe("community counter", () => {
     await expect(map.locator('path[data-code="IT"]')).toHaveClass(/is-contributor/);
     await expect(map.locator('path[data-code="JP"]')).toHaveClass(/is-contributor/);
     await expect(map.locator('path[data-code="FR"]')).not.toHaveClass(/is-contributor/);
-    // Names on the map are visually hidden in the list and shown in a tooltip on hover instead.
-    await expect(list.getByRole("listitem").first()).toHaveClass(/visually-hidden/);
+    // The names are not shown under the heading: the list is for screen readers, the map shows names on hover.
+    await expect(list).toHaveClass(/visually-hidden/);
     const tooltip = page.locator(".map-tooltip");
     await expect(tooltip).toBeHidden();
     await map.locator('path[data-code="BR"]').hover();
@@ -64,12 +64,34 @@ test.describe("community counter", () => {
     await expect(tooltip).toBeHidden();
   });
 
-  test("keeps countries too small for the map visible by name", async ({ page }) => {
-    await stubNetwork(page, { total: 1, flags: ["🇸🇬", "🇮🇹"] });
+  test("map zooms and pans with buttons, keyboard and Ctrl + scroll", async ({ page }) => {
+    await stubNetwork(page, { total: 1, flags: ["🇮🇹"] });
     await page.goto("/");
-    const list = page.getByRole("list", { name: "Contributing countries (2)" });
-    await expect(list.getByText("Italy")).toHaveClass(/visually-hidden/);
-    await expect(list.getByText("Singapore")).toBeVisible();
+    const map = page.locator("svg.contributor-map");
+    const full = await map.getAttribute("viewBox");
+    const width = () => map.getAttribute("viewBox").then((v) => Number(v.split(" ")[2]));
+    const fullWidth = await width();
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    expect(await width()).toBeLessThan(fullWidth);
+    await page.getByRole("button", { name: "Reset zoom" }).click();
+    await expect(map).toHaveAttribute("viewBox", full);
+    // Keyboard: focus the map, zoom with +, pan with the arrow keys, reset with 0.
+    const viewport = page.getByRole("group", { name: /World map/ });
+    await viewport.focus();
+    await page.keyboard.press("+");
+    const zoomed = await map.getAttribute("viewBox");
+    expect(zoomed).not.toBe(full);
+    await page.keyboard.press("ArrowRight");
+    expect(await map.getAttribute("viewBox")).not.toBe(zoomed);
+    await page.keyboard.press("0");
+    await expect(map).toHaveAttribute("viewBox", full);
+    // A plain scroll does not zoom; Ctrl + scroll does.
+    const box = await map.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -200);
+    await page.keyboard.up("Control");
+    await expect.poll(width).toBeLessThan(fullWidth);
   });
 
   test("announces when the counter is unavailable", async ({ page }) => {
