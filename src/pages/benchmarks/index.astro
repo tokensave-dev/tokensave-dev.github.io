@@ -1,10 +1,70 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const benchRepo = "https://github.com/tokensave-dev/tokensave-benchmarks";
 ---
-<SiteLayout title="Benchmarks | TokenSave" description="Benchmark methodology and evidence for TokenSave.">
+<SiteLayout title="Benchmarks | TokenSave" description="Benchmark methodology for TokenSave, and how to run the benchmark tools on your own project.">
   <h1>Benchmarks</h1>
   <p>Performance and token-saving results depend on repository, agent, model, task and configuration. We do not present a single number as a universal guarantee.</p>
   <section class="card"><h2>Methodology and reproducibility</h2><p>Benchmark claims should link to the raw data, tested TokenSave and agent versions, hardware, corpus, task, baseline and exact commands. Compare equivalent work and report variance; distinguish measured results from estimates.</p>
   <p>The numbers displayed by the worldwide counter are community telemetry, not a controlled benchmark. They do not measure quality or guarantee savings for an individual project.</p></section>
-  <p>See <a href="https://github.com/tokensave-dev/tokensave-cli/tree/master/benchmarks">the CLI repository's benchmark artifacts</a> for reproducible technical evaluations.</p>
+
+  <section aria-labelledby="run-yourself">
+    <h2 id="run-yourself">Run the benchmarks yourself</h2>
+    <p>Three tools, from the quickest to the most complete. The first ships with TokenSave; the other two are in the <a href={benchRepo}>tokensave-benchmarks repository</a>.</p>
+
+    <h3>1. On your own project: <code>tokensave bench</code></h3>
+    <p>Asks 10 everyday questions about the project (how configuration is loaded, where the entry point is, how errors propagate…) and compares, for each one, the tokens TokenSave returns with the tokens of the files that context comes from, read in full. It runs locally and makes no model calls.</p>
+    <pre tabindex="0" role="region" aria-label="tokensave bench commands"><code>cd /path/to/your/project
+tokensave init                     # index the project once
+tokensave bench                    # table: tokens without and with TokenSave, per question
+tokensave bench --json             # the same, machine-readable
+tokensave bench --queries my.toml  # your own questions
+tokensave bench --max-nodes 10     # at most 10 symbols per answer (default 20)</code></pre>
+    <p>A query file is a list of questions in TOML:</p>
+    <pre tabindex="0" role="region" aria-label="Example query file"><code>[[query]]
+task = "How are user sessions created and expired?"
+
+[[query]]
+task = "Where is the payment provider called?"</code></pre>
+    <p>"Without" assumes the agent reads every file the answer comes from in full; real agents sometimes read only part of a file, so the real difference is smaller. It does not run an agent or check that the answer is correct.</p>
+
+    <h3>2. Reproducible runs: <code>tokensave-bench</code></h3>
+    <p>A standalone runner for results you want to publish or compare across versions. It copies the project into an isolated directory, pins the CPU profile, rebuilds the index several times and records versions, hardware and checksums with every result.</p>
+    <pre tabindex="0" role="region" aria-label="tokensave-bench commands"><code>git clone {benchRepo}.git
+cd tokensave-benchmarks
+cargo build --release --bin tokensave-bench
+./target/release/tokensave-bench info        # versions, database backend, hardware
+
+# Context per question, 5 independent index builds
+./target/release/tokensave-bench retrieval --project /path/to/repo --name my-repo \
+  --runs 5 --out-json target/retrieval.json --out-md target/retrieval.md
+
+# The same, through an installed tokensave binary instead of the library
+./target/release/tokensave-bench retrieval --project /path/to/repo --name my-repo \
+  --external-bin "$(command -v tokensave)" --out-json target/retrieval-cli.json
+
+# Indexing: cold build, no-op and incremental sync, determinism, memory
+./target/release/tokensave-bench index --project /path/to/repo --runs 3 --out-md target/index.md
+
+# MCP tool latency: direct call vs full JSON-RPC round trip
+./target/release/tokensave-bench mcp --project /path/to/repo --iterations 100 --out-md target/mcp.md
+
+# Flag regressions against a baseline result
+./target/release/tokensave-bench compare --baseline old.json --candidate target/retrieval.json</code></pre>
+    <p>The repository's <code>benchmarks/retrieval/run.sh</code> runs the retrieval benchmark on four pinned open-source repositories, and its <code>historical/</code> folder keeps earlier results as baselines. Method and disclosure rules: <a href={`${benchRepo}/blob/main/METHODOLOGY.md`}>METHODOLOGY.md</a>.</p>
+
+    <h3>3. Full agent sessions: the agent workflow harness</h3>
+    <p>Runs real coding tasks with <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a> without TokenSave, with TokenSave, and with TokenSave plus its agent rules, then checks every answer itself and reports correctness, time, tool calls, tokens and cost. <strong>Every trial is a paid model run</strong>; <code>--budget</code> caps the spend per trial (2 USD by default).</p>
+    <pre tabindex="0" role="region" aria-label="Agent workflow harness commands"><code># In the tokensave-benchmarks checkout; needs Python 3.9+, git and an authenticated `claude`
+python3 scripts/agent-bench/agent_bench.py prepare --work ~/agent-bench \
+  --tokensave "$(command -v tokensave)"
+python3 scripts/agent-bench/agent_bench.py run --work ~/agent-bench \
+  --tokensave "$(command -v tokensave)" --model claude-sonnet-5-5 \
+  --repetitions 3 --warmup
+python3 scripts/agent-bench/agent_bench.py report --work ~/agent-bench --out report.md
+
+# Smaller runs: --only-tasks definition,callers  --only-arms baseline,tokensave</code></pre>
+    <p>Tasks, setups and the privacy rules for recorded data: <a href={`${benchRepo}/tree/main/scripts/agent-bench`}>scripts/agent-bench</a>.</p>
+  </section>
 </SiteLayout>
