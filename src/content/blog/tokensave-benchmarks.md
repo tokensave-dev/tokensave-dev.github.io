@@ -8,8 +8,8 @@ tags: [benchmarks, architecture]
 TokenSave's benchmark suite now lives in its own repository,
 [tokensave-benchmarks](https://github.com/tokensave-dev/tokensave-benchmarks),
 merged in [pull request #1](https://github.com/tokensave-dev/tokensave-benchmarks/pull/1)
-on 7 December 2026. No benchmark release has been tagged yet; the suite runs
-from `main` against the pre-1.0
+on 7 December 2026. The suite is not versioned or released: it runs from
+`main` against the pre-1.0
 [tokensave-core 0.1.5](https://crates.io/crates/tokensave-core/0.1.5) and
 [tokensave-mcp 0.2.1](https://crates.io/crates/tokensave-mcp/0.2.1) crates.
 
