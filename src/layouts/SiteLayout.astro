@@ -12,12 +12,12 @@ const preview = import.meta.env.PUBLIC_DEPLOY_CONTEXT === "preview";
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 // aria-current="page" for the exact page, "true" for a page inside that section.
 const navItems: [string, string, (p: string) => boolean][] = [
-  ["/features/", "Features", (p) => p.startsWith("/features/")],
   ["/benchmarks/", "Benchmarks", (p) => p.startsWith("/benchmarks/")],
   ["/vs", "Compare", (p) => p === "/vs/" || p.startsWith("/vs-")],
   ["/blog/", "Blog", (p) => p.startsWith("/blog/")],
   ["/changelog/", "Changelog", (p) => p.startsWith("/changelog/")],
   ["/community/", "Community", (p) => p.startsWith("/community/")],
+  ["/features/", "Features", (p) => p.startsWith("/features/")],
   // Documentation lives on its own site (tokensave-docs repository).
   ["https://docs.tokensave.dev/", "Documentation", () => false],
 ];
