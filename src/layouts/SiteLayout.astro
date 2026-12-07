@@ -89,11 +89,14 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
      themes (dark #3fb950 vs #30363d 4.8:1; light #1a7f37 vs #d0d7de 3.5:1). Country names appear in a tooltip on
      hover; the list below repeats them for screen readers and shows countries too small to draw. */
   .contributors { margin-top:1rem }.contributor-map-wrap { position:relative }.contributor-map { display:block; width:100%; height:auto }
+  .map-viewport { border-radius:.4rem; touch-action:pan-y; cursor:default }.is-zoomed .map-viewport { touch-action:none; cursor:grab }.is-dragging .map-viewport { cursor:grabbing }
+  .map-zoom { position:absolute; top:.25rem; right:.25rem; display:flex; flex-direction:column; gap:.25rem }
+  .map-zoom button { width:2rem; height:2rem; padding:0; font:inherit; font-size:1.1rem; line-height:1; color:var(--text); background:var(--card); border:1px solid var(--muted); border-radius:.4rem; cursor:pointer }.map-zoom button:hover { border-color:var(--text) }
+  @media (max-width: 40rem) { .map-zoom { position:static; flex-direction:row; justify-content:center; margin-top:.5rem } }
   .map-tooltip { position:absolute; transform:translate(-50%, calc(-100% - .6rem)); pointer-events:none; white-space:nowrap; padding:.2rem .5rem; border:1px solid var(--border); border-radius:.4rem; background:var(--bg); color:var(--text); font-size:.85rem }
-  .contributor-map path { fill:var(--border); stroke:var(--card); stroke-width:.5 }.contributor-map path.is-contributor { fill:var(--green) }
+  .contributor-map path { fill:var(--border); stroke:var(--card); stroke-width:.5; vector-effect:non-scaling-stroke }.contributor-map path.is-contributor { fill:var(--green) }
   .country-list-heading { font-size:1rem; font-weight:400; margin:.75rem 0 .25rem }
-  .country-list { display:flex; justify-content:center; flex-wrap:wrap; gap:.25rem 1rem; margin:0; padding:0; list-style:none; color:var(--muted) }
-  /* Home page introduction video: 16:9, as wide as the counter's column allows, transcript below. */
+    /* Home page introduction video: 16:9, as wide as the counter's column allows, transcript below. */
   .intro-video { max-width:900px; margin:0 auto 2rem }.intro-video h2 { text-align:center }
   .intro-video video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#000; border:1px solid var(--border); border-radius:.65rem }
   /* The native controls are focused inside the video's shadow tree, where the host does not match :focus; ring the whole player while any control has focus. */
@@ -102,5 +105,5 @@ const currentState = (href: string, inSection: (p: string) => boolean) =>
   main.comparison-page { padding-top:0 }
   @media (max-width:700px) { .site-header { align-items:flex-start; flex-direction:column }.site-header nav { gap:.6rem 1rem }.header-end { align-items:flex-start; flex-direction:column }.hero { padding:3rem 0 2rem } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important } }
-  @media (forced-colors: active) { :focus-visible { outline-color:Highlight } nav a[aria-current] { text-decoration-color:currentColor }.contributor-map path { fill:Canvas; stroke:CanvasText }.contributor-map path.is-contributor { fill:Highlight } }
+  @media (forced-colors: active) { :focus-visible { outline-color:Highlight } nav a[aria-current] { text-decoration-color:currentColor }.contributor-map path { fill:Canvas; stroke:CanvasText }.contributor-map path.is-contributor { fill:Highlight }.map-zoom button { border-color:ButtonText } }
 </style>

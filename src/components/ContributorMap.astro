@@ -5,6 +5,9 @@
 // The map is decorative for assistive technology: the list of country names next to it
 // (#country-list in index.astro) carries the same information as text. Sighted pointer users
 // see a country's name in a tooltip on hover (or tap); Escape dismisses it (WCAG 1.4.13).
+// The map zooms and pans by changing the SVG viewBox: drag to move; pinch, Ctrl/Cmd + scroll
+// (a trackpad pinch arrives as one), double-click or the buttons to zoom. Keyboard users focus
+// the map and use the arrow keys, + and - and 0 (WCAG 2.1.1). A plain scroll still scrolls the page.
 import { feature } from "topojson-client";
 import { geoEqualEarth, geoPath } from "d3-geo";
 import countries from "i18n-iso-countries";
@@ -25,17 +28,125 @@ const paths = shapes.map((f: any) => ({
   d: path(f) ?? "",
 }));
 ---
-<div class="contributor-map-wrap">
-  <svg class="contributor-map" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
-    {paths.map(({ code, name, d }) => <path d={d} data-code={code || undefined} data-name={name} />)}
-  </svg>
+<div class="contributor-map-wrap" data-width={width} data-height={height}>
+  <div class="map-viewport" tabindex="0" role="group" aria-label="World map: drag or use the arrow keys to move, + and - to zoom, 0 to reset">
+    <svg class="contributor-map" viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+      {paths.map(({ code, name, d }) => <path d={d} data-code={code || undefined} data-name={name} />)}
+    </svg>
+  </div>
+  <div class="map-zoom" role="group" aria-label="Map zoom">
+    <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+    <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+    <button type="button" data-zoom="reset" aria-label="Reset zoom">⟲</button>
+  </div>
   <div class="map-tooltip" aria-hidden="true" hidden></div>
 </div>
 <script>
+  const MAX_SCALE = 8;
   for (const wrap of document.querySelectorAll<HTMLElement>(".contributor-map-wrap")) {
+    const width = Number(wrap.dataset.width), height = Number(wrap.dataset.height);
+    const viewport = wrap.querySelector<HTMLElement>(".map-viewport")!;
+    const svg = wrap.querySelector<SVGSVGElement>("svg")!;
     const tooltip = wrap.querySelector<HTMLElement>(".map-tooltip")!;
     const hide = () => { tooltip.hidden = true; };
+
+    // Current view in map units; scale 1 shows the whole map.
+    let view = { x: 0, y: 0, w: width, h: height };
+    const scale = () => width / view.w;
+    const render = () => {
+      svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+      wrap.classList.toggle("is-zoomed", scale() > 1.001);
+    };
+    const clampView = (v: typeof view) => ({ ...v, x: Math.min(Math.max(v.x, 0), width - v.w), y: Math.min(Math.max(v.y, 0), height - v.h) });
+    // Zoom by a factor, keeping the map point (px, py) under the same spot on screen.
+    const zoomAt = (factor: number, px = view.x + view.w / 2, py = view.y + view.h / 2) => {
+      const next = Math.min(Math.max(scale() * factor, 1), MAX_SCALE);
+      const w = width / next, h = height / next;
+      view = clampView({ x: px - (px - view.x) * (w / view.w), y: py - (py - view.y) * (h / view.h), w, h });
+      render();
+    };
+    const panBy = (dx: number, dy: number) => { view = clampView({ ...view, x: view.x + dx, y: view.y + dy }); render(); };
+    // Screen pixels to map units.
+    const toMap = (clientX: number, clientY: number) => {
+      const box = svg.getBoundingClientRect();
+      return { x: view.x + ((clientX - box.left) / box.width) * view.w, y: view.y + ((clientY - box.top) / box.height) * view.h };
+    };
+    const unitsPerPixel = () => view.w / svg.getBoundingClientRect().width;
+
+    wrap.querySelector(".map-zoom")!.addEventListener("click", (event) => {
+      const action = (event.target as Element).closest("button")?.dataset.zoom;
+      if (action === "in") zoomAt(1.5);
+      else if (action === "out") zoomAt(1 / 1.5);
+      else if (action === "reset") { view = { x: 0, y: 0, w: width, h: height }; render(); }
+    });
+
+    viewport.addEventListener("wheel", (event) => {
+      if (!event.ctrlKey && !event.metaKey) return; // plain scrolling keeps scrolling the page
+      event.preventDefault();
+      const p = toMap(event.clientX, event.clientY);
+      zoomAt(Math.exp(-event.deltaY * 0.01), p.x, p.y);
+    }, { passive: false });
+
+    viewport.addEventListener("dblclick", (event) => {
+      const p = toMap(event.clientX, event.clientY);
+      zoomAt(event.shiftKey ? 1 / 2 : 2, p.x, p.y);
+    });
+
+    viewport.addEventListener("keydown", (event) => {
+      const step = view.w * 0.1;
+      const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (moves[event.key] && scale() > 1.001) panBy(...moves[event.key]);
+      else if (event.key === "+" || event.key === "=") zoomAt(1.5);
+      else if (event.key === "-" || event.key === "_") zoomAt(1 / 1.5);
+      else if (event.key === "0") { view = { x: 0, y: 0, w: width, h: height }; render(); }
+      else return; // at full size the arrow keys scroll the page as usual
+      event.preventDefault();
+    });
+
+    // Drag to pan, two fingers to pinch.
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchDistance = 0;
+    viewport.addEventListener("pointerdown", (event) => {
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
+      }
+    });
+    viewport.addEventListener("pointermove", (event) => {
+      const last = pointers.get(event.pointerId);
+      if (!last) return;
+      if (pointers.size === 1 && scale() > 1.001) {
+        const dx = event.clientX - last.x, dy = event.clientY - last.y;
+        if (!viewport.hasPointerCapture(event.pointerId) && Math.hypot(dx, dy) < 3) return;
+        viewport.setPointerCapture(event.pointerId);
+        wrap.classList.add("is-dragging");
+        hide();
+        const u = unitsPerPixel();
+        panBy(-dx * u, -dy * u);
+      }
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDistance > 0) {
+          const p = toMap((a.x + b.x) / 2, (a.y + b.y) / 2);
+          zoomAt(distance / pinchDistance, p.x, p.y);
+        }
+        pinchDistance = distance;
+        hide();
+      }
+    });
+    const release = (event: PointerEvent) => {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinchDistance = 0;
+      if (!pointers.size) wrap.classList.remove("is-dragging");
+    };
+    viewport.addEventListener("pointerup", release);
+    viewport.addEventListener("pointercancel", release);
+
     wrap.addEventListener("pointermove", (event) => {
+      if (wrap.classList.contains("is-dragging")) return;
       const shape = (event.target as Element).closest?.("path[data-name]");
       if (!shape) return hide();
       const box = wrap.getBoundingClientRect();

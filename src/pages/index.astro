@@ -37,7 +37,7 @@ import ContributorMap from "../components/ContributorMap.astro";
     <div id="contributor-countries" class="contributors" hidden>
       <ContributorMap />
       <h3 id="country-list-heading" class="country-list-heading">Contributing countries</h3>
-      <ul id="country-list" class="country-list" aria-labelledby="country-list-heading"></ul>
+      <ul id="country-list" class="visually-hidden" aria-labelledby="country-list-heading"></ul>
     </div>
     <small id="counter-state" aria-live="polite">Fetching the public community counter.</small>
   </section>
@@ -94,16 +94,12 @@ tokensave init</code></pre>
       for (const code of codes) {
         for (const shape of contributors.querySelectorAll(`[data-code="${code}"]`)) shape.classList.add("is-contributor");
       }
-      // Names show on the map as a hover tooltip; the list keeps them for screen readers. Countries too
-      // small to have a shape on the map (for example Singapore) stay visible in the list.
-      const entries = [...codes]
-          .map((code) => ({ name: countryNames.of(code) ?? code, onMap: !!contributors.querySelector(`[data-code="${code}"]`) }))
-          .sort((x, y) => x.name.localeCompare(y.name, "en"));
-      const names = entries.map(({ name }) => name);
-      for (const { name, onMap } of entries) {
+      // Names show on the map as a hover tooltip. The list is visually hidden and gives screen readers
+      // the same information, since the map itself is hidden from assistive technology.
+      const names = [...codes].map((code) => countryNames.of(code) ?? code).sort((x, y) => x.localeCompare(y, "en"));
+      for (const name of names) {
         const item = document.createElement("li");
         item.textContent = name;
-        if (onMap) item.classList.add("visually-hidden");
         list.append(item);
       }
       if (names.length) {
