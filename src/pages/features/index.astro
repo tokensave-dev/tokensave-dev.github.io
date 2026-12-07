@@ -1,0 +1,256 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const docs = "https://docs.tokensave.dev";
+
+// Checked against the TokenSave CLI 7.19.1 release (CHANGELOG.md) and docs.tokensave.dev on 7 December 2026.
+// List only released features here; mark experimental and opt-in ones with `status`.
+type Feature = {
+  title: string;
+  status?: "Experimental" | "Opt-in";
+  body: string;
+  code?: string;
+  link: { href: string; label: string };
+};
+// Split a body on backticks: odd parts are code.
+const parts = (text: string) => text.split("`").map((value, index) => ({ value, code: index % 2 === 1 }));
+type Section = { id: string; title: string; intro: string; features: Feature[] };
+
+const sections: Section[] = [
+  {
+    id: "interoperability",
+    title: "Open formats and other tools",
+    intro: "Exchange knowledge with other tools, and check the graph against compiler-backed indexers.",
+    features: [
+      {
+        title: "Open Knowledge Format (OKF)",
+        body: "Validate any OKF v0.3 bundle against the conformance rules, export the code index as a bundle, and import bundles written by other tools. Agents search imported knowledge with the `tokensave_knowledge` tool, with trust tiers, freshness and superseded concepts reported for each result. Everything works offline and leaves the code index unchanged.",
+        code: "tokensave okf validate ./knowledge --strict\ntokensave okf export --output ./knowledge\ntokensave okf import ./vault --name team-notes",
+        link: { href: `${docs}/reference/okf/`, label: "Open Knowledge Format reference" },
+      },
+      {
+        title: "SCIP comparison",
+        status: "Experimental",
+        body: "Read a SCIP index from a compiler-backed indexer, such as rust-analyzer or scip-typescript, and get a JSON report that classifies each graph edge as confirmed, contradicted or unverifiable. References the graph lacks are listed as a dry-run import plan. The command is read-only and disabled until you set `\"enable_scip\": true` in the project configuration.",
+        code: "rust-analyzer scip .\ntokensave scip-compare --index index.scip",
+        link: { href: `${docs}/reference/cli/#tokensave-scip-compare`, label: "scip-compare reference" },
+      },
+      {
+        title: "Graphify interoperability",
+        body: "Import the Obsidian vaults that the Graphify OKF fork writes: each Graphify node stays linked to the indexed file it came from. `graphify-export`, an experimental command, writes one indexed file as a Graphify snapshot.",
+        code: "tokensave okf import ./graphify-vault --name graphify",
+        link: { href: `${docs}/reference/okf/#graphify-interoperability`, label: "Graphify interoperability" },
+      },
+      {
+        title: "Build contexts for C, C++ and .NET",
+        body: "`build-context` reports which sources a `compile_commands.json` or an MSBuild project includes, and follows dependents or dependencies of a symbol within them. The `dotnet` command queries indexed C# syntax, resources and configuration keys.",
+        code: "tokensave build-context --database compile_commands.json",
+        link: { href: `${docs}/reference/cli/#tokensave-build-context`, label: "build-context reference" },
+      },
+    ],
+  },
+  {
+    id: "code-health",
+    title: "Code health and quality",
+    intro: "Measure the structure of a codebase from the graph, without running a separate linter.",
+    features: [
+      {
+        title: "Health score and analytics",
+        body: "`tokensave_health` combines acyclicity, depth, equality, redundancy and modularity into one quality signal, with the breakdown for each dimension. Design structure matrices, Lakos levelization, Gini coefficients and risk-weighted test gaps show where to act.",
+        link: { href: `${docs}/reference/mcp/#code-health-analytics`, label: "Code-health analytics tools" },
+      },
+      {
+        title: "Complexity, dead code and cycles",
+        body: "Rank functions by cyclomatic and cognitive complexity, Halstead metrics and maintainability index. Find unreachable symbols, unused imports, circular file dependencies, recursion, god classes and public symbols without documentation.",
+        link: { href: `${docs}/reference/mcp/#code-quality`, label: "Code quality tools" },
+      },
+      {
+        title: "Before-and-after sessions",
+        body: "`tokensave_session_start` saves the current health metrics as a baseline. `tokensave_session_end` recomputes them and reports the change for each dimension, so an agent can check that its work did not make the code worse.",
+        link: { href: `${docs}/reference/mcp/#sessions`, label: "Session tools" },
+      },
+      {
+        title: "Quality regressions between branches",
+        body: "`quality-diff` compares the structural quality of two branches and can fail a CI job when a branch adds complexity.",
+        code: "tokensave quality-diff --base main --target HEAD --json --fail-on regression",
+        link: { href: `${docs}/guides/multi-branch/#branch-quality-regressions`, label: "Branch quality regressions" },
+      },
+    ],
+  },
+  {
+    id: "refactoring",
+    title: "Refactoring and edits",
+    intro: "Change code with the graph's knowledge of every site, and with edits that fail safely.",
+    features: [
+      {
+        title: "Graph-based rename",
+        body: "`tokensave_rename` finds every site of a symbol and labels each one exact, heuristic, ambiguous or text-only, with a diff preview. The rename is applied all at once or not at all. It works from the graph, not from a compiler, so review the sites that are not exact.",
+        link: { href: `${docs}/reference/mcp/#call-graph--impact`, label: "Call graph and impact tools" },
+      },
+      {
+        title: "Safe edit primitives",
+        body: "Replace a string only when it matches exactly once, apply several replacements atomically, insert at a unique anchor, or rewrite code structurally with ast-grep. The index is updated right after each write, and edits never reach outside the project and its worktrees.",
+        link: { href: `${docs}/reference/mcp/#edit-primitives`, label: "Edit primitives" },
+      },
+      {
+        title: "Porting between languages",
+        body: "`tokensave_port_status` compares the symbols of a source and a target directory to track porting progress. `tokensave_port_order` sorts symbols so that leaves are ported before the code that depends on them.",
+        link: { href: `${docs}/reference/mcp/#porting`, label: "Porting tools" },
+      },
+    ],
+  },
+  {
+    id: "workflow",
+    title: "Git, review and testing",
+    intro: "Give the agent the meaning of a change, not only its lines.",
+    features: [
+      {
+        title: "Semantic diffs",
+        body: "Summaries of uncommitted changes for commit messages, semantic diffs between refs for pull request descriptions and changelogs, and the modified symbols, dependencies and tests behind each changed file.",
+        link: { href: `${docs}/reference/mcp/#git--workflow`, label: "Git and workflow tools" },
+      },
+      {
+        title: "Affected tests and coverage",
+        body: "Find the test files a change affects, map source symbols to the tests that reach them, and roll up coverage through transitive calls.",
+        link: { href: `${docs}/reference/mcp/#git--workflow`, label: "Testing tools" },
+      },
+      {
+        title: "Compiler diagnostics on the graph",
+        body: "`tokensave_diagnose` parses `cargo check`, `cargo clippy` and `dotnet build` output and maps each warning or error to the symbol it is in and to that symbol's callers.",
+        link: { href: `${docs}/reference/mcp/#git--workflow`, label: "Diagnostics tool" },
+      },
+    ],
+  },
+  {
+    id: "dependencies",
+    title: "Dependencies and advisories",
+    intro: "See what your project depends on, and whether a known vulnerability is actually reached.",
+    features: [
+      {
+        title: "Package manifests",
+        body: "`tokensave_dependencies` reads package manifests in 17 ecosystems: a workspace summary, per-package lookup, licenses and version drift between packages.",
+        link: { href: `${docs}/reference/mcp/#discovery`, label: "Discovery tools" },
+      },
+      {
+        title: "Advisory reachability",
+        status: "Opt-in",
+        body: "Check OSV advisories for Cargo, npm, Python and Go dependencies, and see whether your code calls the affected symbol, only imports it, or does not reach it. Only package ecosystems, names and versions go to OSV, and only with `--online`; results are cached for 24 hours.",
+        code: "tokensave vuln-reachability --online",
+        link: { href: `${docs}/reference/cli/#dependency-advisory-reachability`, label: "Dependency advisory reachability" },
+      },
+    ],
+  },
+  {
+    id: "branches-projects",
+    title: "Branches, worktrees and projects",
+    intro: "Keep results correct when you switch branches, and query more than one repository.",
+    features: [
+      {
+        title: "One graph per branch",
+        body: "Each tracked branch has its own graph, so switching branches never gives stale results and never re-indexes files already parsed. New branches and worktrees are tracked automatically. Agents can search another branch or compare symbols between branches.",
+        code: "tokensave branch add\ntokensave branch list",
+        link: { href: `${docs}/guides/multi-branch/`, label: "Multi-branch guide" },
+      },
+      {
+        title: "Cross-project queries",
+        body: "Pass `graph_root` to query another initialized project, such as a library your code uses. Search and file listing accept several roots at once and merge the results.",
+        link: { href: `${docs}/reference/mcp/#query-another-initialized-project`, label: "Query another project" },
+      },
+    ],
+  },
+  {
+    id: "memory",
+    title: "Memory across sessions",
+    intro: "Let agents keep what they learned from one session to the next.",
+    features: [
+      {
+        title: "Decisions and work areas",
+        body: "`tokensave_record_decision` saves a design decision with its reason, files and tags. `tokensave_record_code_area` marks the paths an agent worked in. `tokensave_session_recall` searches them in a later session.",
+        link: { href: `${docs}/reference/mcp/#cross-session-memory`, label: "Cross-session memory tools" },
+      },
+      {
+        title: "Imported knowledge",
+        body: "OKF bundles imported into a project, such as architecture notes or a Graphify vault, are searchable by agents next to the code, and each concept lists the indexed files it refers to.",
+        link: { href: `${docs}/reference/okf/#using-imported-knowledge`, label: "Using imported knowledge" },
+      },
+    ],
+  },
+  {
+    id: "operations",
+    title: "Operations and visibility",
+    intro: "See what TokenSave does, what agents spend, and where its data lives.",
+    features: [
+      {
+        title: "Index facts on grep output",
+        body: "`tokensave grep` runs your `grep`, `rg` or `git grep` command unchanged and appends what the index knows to each hit: the enclosing symbol, definitions, and the definition each call resolves to.",
+        code: "tokensave grep rg -n parse_config src",
+        link: { href: `${docs}/reference/cli/#index-facts-on-search-output`, label: "Index facts on search output" },
+      },
+      {
+        title: "Token cost and savings",
+        body: "`tokensave cost` reports agent spend by agent, model or task, and `tokensave gain` the tokens saved per tool and per day. `tokensave monitor` shows MCP calls across all projects live.",
+        code: "tokensave cost --by-agent\ntokensave gain --by-tool",
+        link: { href: `${docs}/reference/cli/#tokensave-cost`, label: "cost reference" },
+      },
+      {
+        title: "Filesystem watcher",
+        status: "Opt-in",
+        body: "With `serve --watch`, or `filesystem_watch_enabled` in the configuration, the MCP server follows file changes through operating-system notifications and syncs them after a short quiet period.",
+        link: { href: `${docs}/guides/indexing/#opt-in-filesystem-watcher`, label: "Filesystem watcher" },
+      },
+      {
+        title: "State outside the repository",
+        body: "Set `state_dir` to keep indexes and other project state outside the repository, so nothing is written inside it. `tokensave verify` checks an index's integrity read-only.",
+        link: { href: `${docs}/guides/indexing/#keeping-state-outside-the-repository`, label: "Keeping state outside the repository" },
+      },
+    ],
+  },
+];
+---
+<SiteLayout title="Features | TokenSave" description="What TokenSave does beyond search and impact analysis: OKF knowledge bundles, SCIP comparison, code-health analytics, safe refactoring, per-branch graphs, session memory and more.">
+  <h1>Beyond search: TokenSave features</h1>
+  <p class="lead">Search by meaning, callers and impact analysis are where TokenSave starts. The same local graph also powers open-format interoperability, code-health analytics, safe refactoring, per-branch indexes and memory across sessions. Everything on this page is in <a href="/changelog/">TokenSave CLI 7.19.1</a>, the latest stable release.</p>
+  <p class="lead">To keep each request small, agents see only the core tools at first. They list the others by area with <code>tokensave_more</code>; see <a href={`${docs}/reference/mcp/#listing-fewer-tools`}>listing fewer tools</a>.</p>
+
+  <nav class="page-toc" aria-label="On this page">
+    {sections.map((section) => <a href={`#${section.id}`}>{section.title}</a>)}
+  </nav>
+
+  {sections.map((section) => (
+    <section aria-labelledby={section.id}>
+      <h2 id={section.id}>{section.title}</h2>
+      <p>{section.intro}</p>
+      <ul class="feature-list">
+        {section.features.map((feature) => (
+          <li class="card">
+            <h3>{feature.title}{feature.status && <> <span class="status">{feature.status}</span></>}</h3>
+            <p>{parts(feature.body).map((part) => (part.code ? <code>{part.value}</code> : part.value))}</p>
+            {feature.code && <pre><code>{feature.code}</code></pre>}
+            <p class="more"><a href={feature.link.href}>{feature.link.label}</a></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section aria-labelledby="get-started">
+    <h2 id="get-started">Get started</h2>
+    <p>Install TokenSave and index a project, then ask your agent for any of the tools above. See the <a href={`${docs}/reference/mcp/`}>MCP tool reference</a> and the <a href={`${docs}/reference/cli/`}>CLI reference</a> for every option.</p>
+    <a class="button" href={`${docs}/getting-started/installation/`}>Install TokenSave</a>
+  </section>
+</SiteLayout>
+
+<style>
+  .lead { max-width: 72ch; }
+  .page-toc { margin: 1.25rem 0 0; }
+  section { margin-top: 2.5rem; }
+  section > p { max-width: 72ch; }
+  .feature-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+  .feature-list li { display: flex; flex-direction: column; min-width: 0; }
+  .feature-list h3 { font-size: 1.1rem; margin-bottom: .5rem; }
+  .feature-list p { margin: 0 0 .75rem; }
+  .feature-list pre { margin: 0 0 .75rem; background: var(--bg); border: 1px solid var(--border); font-size: .9rem; white-space: pre-wrap; overflow-wrap: break-word; }
+  /* Commands wrap instead of scrolling, so the narrow cards need no scrollable region. */
+  .feature-list .more { margin-top: auto; margin-bottom: 0; }
+  .status { display: inline-block; vertical-align: middle; margin-left: .25rem; padding: 0 .45rem; border: 1px solid var(--muted); border-radius: 999px; color: var(--text); font-size: .75rem; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+</style>
