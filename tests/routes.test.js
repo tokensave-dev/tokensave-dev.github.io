@@ -67,3 +67,19 @@ test("blog posts have the required front matter", () => {
     assert.doesNotMatch(source.slice(source.indexOf("\n---\n") + 5), /^# /m, `${name}: use ## headings; the title is the h1`);
   }
 });
+
+test("changelog entries cover CLI, plugins and benchmarks with valid structure", () => {
+  const dir = "src/content/changelog";
+  for (const name of ["cli.md", "plugins.md", "benchmarks.md"]) {
+    assert.ok(existsSync(`${dir}/${name}`), `missing ${dir}/${name}`);
+    const source = readFileSync(`${dir}/${name}`, "utf8");
+    const frontMatter = source.match(/^---\n([\s\S]*?)\n---\n/)?.[1];
+    assert.ok(frontMatter, `${name}: missing front matter`);
+    for (const field of ["product", "date", "sourceUrl", "order"]) {
+      assert.match(frontMatter, new RegExp(`^${field}:\\s*\\S`, "m"), `${name}: missing ${field}`);
+    }
+    assert.match(frontMatter, /^date:\s*\d{4}-\d{2}-\d{2}\s*$/m, `${name}: date must be YYYY-MM-DD`);
+    const body = source.slice(source.indexOf("\n---\n") + 5);
+    assert.doesNotMatch(body, /^#{1,2} /m, `${name}: use ### headings; the product name is the h2`);
+  }
+});

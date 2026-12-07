@@ -10,7 +10,7 @@ const entries = await Promise.all(
 const formatDate = (date: Date) =>
   date.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
-<SiteLayout title="Changelog | TokenSave" description="The latest changes to the TokenSave CLI and the TokenSave agent plugins.">
+<SiteLayout title="Changelog | TokenSave" description="The latest changes to the TokenSave CLI, agent plugins and benchmark suite.">
   <h1>Changelog</h1>
   <p>The latest release notes for each part of TokenSave. Earlier versions are in each repository's full changelog.</p>
   {entries.map(({ entry, Content }) => (
