@@ -90,7 +90,49 @@ test("theme toggle follows the system theme until a choice is made", async ({ pa
   // Switching back to the system theme clears the saved choice, so the page follows the system again.
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(html).toHaveAttribute("data-theme", "dark");
-  expect(await page.evaluate(() => localStorage.getItem("tokensave-theme"))).toBeNull();
+  expect(await page.evaluate(() => document.cookie)).not.toContain("tokensave-theme");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(html).toHaveAttribute("data-theme", "light");
+});
+
+test("theme toggle moves a choice saved by the old localStorage toggle into the cookie", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("tokensave-theme", "light"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("tokensave-theme"))).toBeNull();
+  expect(await page.evaluate(() => document.cookie)).toContain("tokensave-theme=light");
+});
+
+// tokensave.dev and docs.tokensave.dev load the same ThemeInit.astro and ThemeToggle.astro.
+// Serve this build under both real hosts so the cookie is shared the way it is in production.
+test("theme choice is shared with docs.tokensave.dev in both directions @desktop-only", async ({ page, baseURL }) => {
+  await page.context().route(/^https:\/\/(docs\.)?tokensave\.dev\//, async (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    route.fulfill({ response: await page.request.fetch(new URL(pathname + search, baseURL).href) });
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  const html = page.locator("html");
+
+  // Website to docs.
+  await page.goto("https://tokensave.dev/");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.goto("https://docs.tokensave.dev/");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+
+  // Docs to website, also when the website page comes back from the back/forward cache.
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.goBack();
+  await expect(page).toHaveURL("https://tokensave.dev/");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.goForward();
+  await expect(html).toHaveAttribute("data-theme", "light");
+
+  const cookies = await page.context().cookies("https://docs.tokensave.dev/");
+  expect(cookies).toEqual([expect.objectContaining({ name: "tokensave-theme", value: "light", domain: ".tokensave.dev", secure: true })]);
 });
