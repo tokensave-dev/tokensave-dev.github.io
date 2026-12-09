@@ -9,6 +9,33 @@ const benchRepo = "https://github.com/tokensave-dev/tokensave-benchmarks";
   <section class="card"><h2>Methodology and reproducibility</h2><p>Benchmark claims should link to the raw data, tested TokenSave and agent versions, hardware, corpus, task, baseline and exact commands. Compare equivalent work and report variance; distinguish measured results from estimates.</p>
   <p>The numbers displayed by the worldwide counter are community telemetry, not a controlled benchmark. They do not measure quality or guarantee savings for an individual project.</p></section>
 
+
+  <section class="card" aria-labelledby="historical-results">
+    <h2 id="historical-results">Historical retrieval benchmark</h2>
+    <p>December 6, 2026 — TokenSave 7.19.1, ten standard questions per repository, five independent index builds per repository.</p>
+    <div class="benchmark-table-scroll" tabindex="0" role="region" aria-label="Historical retrieval benchmark results">
+    <table>
+      <caption>Context retrieval tokens and mean savings per question</caption>
+      <thead><tr><th scope="col">Repository</th><th scope="col">Without TokenSave</th><th scope="col">With TokenSave</th><th scope="col">Mean saving</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">TokenSave</th><td>621,074</td><td>7,727</td><td>96.0%</td></tr>
+        <tr><th scope="row">FastAPI</th><td>835,204</td><td>9,454</td><td>98.4%</td></tr>
+        <tr><th scope="row">ripgrep</th><td>643,554</td><td>6,757</td><td>98.5%</td></tr>
+        <tr><th scope="row">Vue Core</th><td>295,723</td><td>8,832</td><td>96.4%</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The baseline reads relevant files in full; these are retrieval measurements, not total agent-session savings or measurements of the 8.0 architecture. Mean savings are calculated per question, not from the ratio of aggregate token counts.</p>
+    <p><a href={`${benchRepo}/blob/main/historical/INDEX.md`}>Historical results and raw-data archive</a></p>
+  </section>
+
+  <section class="card" aria-labelledby="independent-review">
+    <h2 id="independent-review">Independent user benchmark</h2>
+    <p>In a historical review, Tobias Reithmeier reported 94% mean token savings on ten retrieval questions in his website project: approximately 53,900 baseline tokens versus 3,000 with TokenSave. He also reported more than 12 million tokens saved across his projects according to the built-in monitor.</p>
+    <p>The retrieval comparison uses the full-file baseline of <code>tokensave bench</code>; the monitor figure is self-reported telemetry, not a controlled end-to-end Claude Code experiment. Neither figure measures the current 8.0 architecture or guarantees equivalent savings elsewhere.</p>
+    <p><a href="https://www.tobiasreithmeier.de/en/blog/tokensave-mcp-server-tutorial-review">Read Tobias Reithmeier's independent review and benchmark</a>.</p>
+  </section>
+
   <section aria-labelledby="run-yourself">
     <h2 id="run-yourself">Run the benchmarks yourself</h2>
     <p>Three tools, from the quickest to the most complete. The first ships with TokenSave; the other two are in the <a href={benchRepo}>tokensave-benchmarks repository</a>.</p>
@@ -68,3 +95,15 @@ python3 scripts/agent-bench/agent_bench.py report --work ~/agent-bench --out rep
     <p>Tasks, setups and the privacy rules for recorded data: <a href={`${benchRepo}/tree/main/scripts/agent-bench`}>scripts/agent-bench</a>.</p>
   </section>
 </SiteLayout>
+
+<style>
+  .benchmark-table-scroll {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .benchmark-table-scroll:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>
