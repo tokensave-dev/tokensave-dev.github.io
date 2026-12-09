@@ -13,6 +13,7 @@ const benchRepo = "https://github.com/tokensave-dev/tokensave-benchmarks";
   <section class="card" aria-labelledby="historical-results">
     <h2 id="historical-results">Historical retrieval benchmark</h2>
     <p>December 6, 2026 — TokenSave 7.19.1, ten standard questions per repository, five independent index builds per repository.</p>
+    <div class="benchmark-table-scroll" tabindex="0" role="region" aria-label="Historical retrieval benchmark results">
     <table>
       <caption>Context retrieval tokens and mean savings per question</caption>
       <thead><tr><th scope="col">Repository</th><th scope="col">Without TokenSave</th><th scope="col">With TokenSave</th><th scope="col">Mean saving</th></tr></thead>
@@ -23,6 +24,7 @@ const benchRepo = "https://github.com/tokensave-dev/tokensave-benchmarks";
         <tr><th scope="row">Vue Core</th><td>295,723</td><td>8,832</td><td>96.4%</td></tr>
       </tbody>
     </table>
+    </div>
     <p>The baseline reads relevant files in full; these are retrieval measurements, not total agent-session savings or measurements of the 8.0 architecture. Mean savings are calculated per question, not from the ratio of aggregate token counts.</p>
     <p><a href={`${benchRepo}/blob/main/historical/INDEX.md`}>Historical results and raw-data archive</a></p>
   </section>
@@ -93,3 +95,15 @@ python3 scripts/agent-bench/agent_bench.py report --work ~/agent-bench --out rep
     <p>Tasks, setups and the privacy rules for recorded data: <a href={`${benchRepo}/tree/main/scripts/agent-bench`}>scripts/agent-bench</a>.</p>
   </section>
 </SiteLayout>
+
+<style>
+  .benchmark-table-scroll {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .benchmark-table-scroll:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>
