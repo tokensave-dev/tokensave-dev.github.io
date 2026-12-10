@@ -3,7 +3,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 
 const benchRepo = "https://github.com/tokensave-dev/tokensave-benchmarks";
 ---
-<SiteLayout title="Benchmarks | TokenSave" description="Published TokenSave retrieval and agent benchmark results, raw data, methodology and reproduction instructions.">
+<SiteLayout title="Benchmarks | TokenSave" description="Published TokenSave retrieval benchmark results, raw data, methodology and reproduction instructions.">
   <h1>Benchmarks</h1>
   <p>Performance and token-saving results depend on repository, agent, model, task and configuration. We do not present a single number as a universal guarantee.</p>
   <section class="card" aria-labelledby="historical-results">
@@ -38,31 +38,6 @@ const benchRepo = "https://github.com/tokensave-dev/tokensave-benchmarks";
     </div>
     <p>The baseline reads relevant files in full; these are retrieval measurements, not total agent-session savings or measurements of the 8.0 architecture. Mean savings are calculated per question, not from the ratio of aggregate token counts.</p>
     <p><a href={`${benchRepo}/blob/main/historical/INDEX.md`}>Historical results and raw-data archive</a></p>
-  </section>
-
-  <section class="card" aria-labelledby="agent-results">
-    <h2 id="agent-results">Latest published end-to-end agent results</h2>
-    <p>December 6, 2026 — TokenSave 7.19.1, Claude Code 2.1.337, Claude Sonnet 5.5, 11 tasks × 5 repetitions per configuration (165 measured trials; warm-ups excluded).</p>
-    <p class="result-number">100% vs 94.5%</p>
-    <p>Task success with TokenSave versus without (55/55 vs 52/55). Average cost and runtime increased in this experiment.</p>
-    <div class="benchmark-table-scroll" tabindex="0" role="region" aria-label="End-to-end agent benchmark results">
-      <table>
-        <caption>Task success and per-trial means ± population standard deviation</caption>
-        <thead><tr><th scope="col">Metric</th><th scope="col">Without TokenSave</th><th scope="col">With TokenSave</th><th scope="col">With TokenSave and agent rules</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Tasks passed</th><td>52/55 (94.5%)</td><td>55/55 (100%)</td><td>55/55 (100%)</td></tr>
-          <tr><th scope="row">Cost (USD)</th><td>0.02168 ± 0.01327</td><td>0.02270 ± 0.01587</td><td>0.02344 ± 0.01329</td></tr>
-          <tr><th scope="row">Wall time (s)</th><td>10.00 ± 3.53</td><td>11.27 ± 4.94</td><td>11.89 ± 4.65</td></tr>
-          <tr><th scope="row">Tool calls</th><td>2.80 ± 1.39</td><td>3.04 ± 1.96</td><td>3.16 ± 1.69</td></tr>
-          <tr><th scope="row">Input tokens (uncached)</th><td>6.9 ± 2.3</td><td>7.2 ± 3.1</td><td>7.2 ± 2.4</td></tr>
-          <tr><th scope="row">Output tokens</th><td>721 ± 349</td><td>736 ± 490</td><td>742 ± 415</td></tr>
-          <tr><th scope="row">Cache creation tokens</th><td>2,378 ± 2,283</td><td>2,092 ± 2,129</td><td>2,021 ± 1,902</td></tr>
-          <tr><th scope="row">Cache read tokens</th><td>49,409 ± 18,239</td><td>69,598 ± 33,242</td><td>79,288 ± 28,254</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Compared with the baseline, TokenSave alone increased success by 5.5 percentage points, mean cost by 4.7% and mean wall time by 12.7%. With agent rules, mean cost increased by 8.1% and mean wall time by 18.9%. Cache creation fell in both configurations but cache reads increased. These are historical 7.19.1 results, not measurements of the 8.0 architecture. All non-warm-up trials, including unsuccessful tasks, are included.</p>
-    <p><a href={`${benchRepo}/blob/main/historical/agent-bench/sonnet-2026-12-06.jsonl`}>Raw agent trial data</a> · <a href={`${benchRepo}/tree/main/scripts/agent-bench`}>Harness and reproduction instructions</a></p>
   </section>
 
   <section class="card" aria-labelledby="independent-review">
