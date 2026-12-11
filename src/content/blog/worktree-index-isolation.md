@@ -1,28 +1,23 @@
 ---
-title: "Isolating TokenSave indexes for parallel Git worktrees"
-description: "A development preview of repository-scoped checkout identity, strict worktree isolation and concurrency regression testing in tokensave-core."
-date: 2026-12-09
+title: "Keeping TokenSave indexes scoped to Git worktrees"
+description: "A development preview of how TokenSave distinguishes linked checkouts and tests that concurrent agents see the right code."
+date: 2026-12-11
 tags: [architecture, worktrees, agents]
+draft: true
 ---
 
-Parallel coding agents often use separate Git worktrees of the same repository. Each checkout may have different branches, staged changes and untracked files. A code graph from another checkout can therefore give an agent the wrong context.
+Two agents can work from the same Git repository and see different source files. One may be on a detached HEAD with an untracked test, while the other has a staged rename. TokenSave’s worktree isolation work makes the checkout itself the boundary for graph queries. [Worktree design](https://github.com/tokensave-dev/tokensave-core/pull/41) · [Core isolation](https://github.com/tokensave-dev/tokensave-core/pull/42)
 
-On 9 December 2026, three related core pull requests merged to establish a stricter foundation for worktree isolation. These changes are not yet available in a published CLI release.
+## How checkout selection works
 
-## Separate checkouts, separate indexes
+Core uses the checkout path to distinguish linked worktrees, including checkouts on detached HEAD. A worktree with its own index answers from that index. To deliberately share an index with an uninitialized worktree, the indexed checkout can opt in through `share_with_worktrees`. Shared results carry a notice naming the indexed checkout. [Core sharing policy](https://github.com/tokensave-dev/tokensave-core/pull/42) · [MCP startup behavior and provenance](https://github.com/tokensave-dev/tokensave-mcp/pull/35)
 
-The design identifies a repository through its canonical Git common directory and a checkout through its canonical top-level directory, not its branch name. Detached HEAD and path aliases are covered, while independent clones remain separate.
+A fresh checkout has its own lifecycle, too. Core can initialize its index on demand when host policy allows it. The merged lifecycle changes coordinate concurrent initialization, preserve the destination’s configuration and handle abandoned locks. [Index lifecycle](https://github.com/tokensave-dev/tokensave-core/pull/44) · [Initialization policy and lock ownership](https://github.com/tokensave-dev/tokensave-core/pull/49)
 
-In core, an uninitialized linked worktree no longer implicitly borrows the main checkout's index. Sharing is an explicit opt-in via `share_with_worktrees`, and borrowed answers retain provenance. The engine remains embedded, with WAL snapshot reads and writes serialized per database rather than a global daemon.
+## What we verified and what RC5 ships
 
-## Testing parallel agents
+The regression suite exercises diverging linked worktrees, concurrent synchronization and queries, writer crash recovery, and worktree removal. It compares indexed graph contents with an independent rebuild to check that results stay with the correct checkout. [Core concurrency tests](https://github.com/tokensave-dev/tokensave-core/pull/43)
 
-The new regression suite exercises 1, 2, 4 and 8 agents across nested, external and detached worktrees. It compares each index against an independent rebuild and tests concurrent reads, syncs and recovery from a killed writer. This work also fixed a Windows lock-reclamation bug.
+RC5 includes Core’s isolation policy. The MCP startup fix merged after RC5, after an uninitialized linked worktree was shown to receive results from the main checkout even with sharing disabled. The merged fix was tested over real MCP stdio on Linux with nested and external detached worktrees. It also covers explicit index selection and intentional sharing. [RC5 changelog](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/CHANGELOG.md#800-rc5---2026-12-10) · [MCP reproduction and validation](https://github.com/tokensave-dev/tokensave-mcp/pull/35)
 
-## What comes next
-
-Automatic initialization with snapshot seeding and delta synchronization is still under development in [core PR #44](https://github.com/tokensave-dev/tokensave-core/pull/44). The design measurements showed copy-and-sync saving 45–51% of indexing time for one checkout in two runs on an eight-CPU host using tokensave-core as the dataset; the savings decreased with more concurrent agents. These are engineering measurements, not guaranteed user results.
-
-Host integration in the CLI and MCP server remains necessary before the full workflow ships. No claim is made that automatic initialization is already released.
-
-Read [ADR 0001](https://github.com/tokensave-dev/tokensave-core/pull/41), the [isolation implementation](https://github.com/tokensave-dev/tokensave-core/pull/42) and the [concurrency tests](https://github.com/tokensave-dev/tokensave-core/pull/43) for the merged work.
+If you are evaluating parallel worktrees on RC5, initialize each checkout separately and start its agent there. The complete MCP behavior in this preview requires a CLI release carrying the follow-up fix. [RC5 indexing guide](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/docs/guide/INDEXING.md) · [MCP follow-up](https://github.com/tokensave-dev/tokensave-mcp/pull/35)
