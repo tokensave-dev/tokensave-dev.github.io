@@ -5,7 +5,7 @@ date: 2026-12-11
 tags: [release, code-graph, csharp, rust]
 ---
 
-Ask `tokensave_callees` about a type in TokenSave 8.0.0’s fifth release candidate and you’ll get the calls its members make. For a C# partial type or a Rust type with several implementation blocks, that view can span files. [RC5 changelog](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/CHANGELOG.md#800-rc5---2026-12-10)
+Ask `tokensave_callees` about a type in TokenSave 8.0.0’s fifth release candidate and you’ll get the calls its members make. For a C# partial type or a Rust type with several implementation blocks, that view can span files. [RC5 changelog](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/CHANGELOG.md?plain=1#L30)
 
 ## Follow the dependency back to a method
 
