@@ -1,24 +1,18 @@
 ---
 title: "A search guardrail for Kilo CLI"
-description: "The merged Kilo integration steers symbol searches toward TokenSave while preserving native search for other tasks."
-date: 2026-12-09
-tags: [agents, kilo]
+description: "TokenSave’s fifth 8.0 release candidate redirects Kilo CLI symbol searches to the code graph while preserving native search for documentation."
+date: 2026-12-11
+tags: [agents, kilo, release]
 ---
 
-Kilo CLI is joining the agents that can use TokenSave's search guardrail. The decision logic and managed plugin have been merged, but the integration is not yet included in a published TokenSave CLI release as of 9 December 2026. This is a development preview.
+TokenSave’s search guardrail for Kilo CLI is available in the fifth 8.0 release candidate. When Kilo tries an eligible native search for a code symbol in an indexed project, the guardrail gives it a concrete next step in TokenSave’s graph. [RC5 changelog](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/CHANGELOG.md#800-rc5---2026-12-10)
 
-## How it works
+## What happens when Kilo searches
 
-The managed Kilo plugin intercepts native `grep`, `glob` and `bash` tool calls through Kilo's `tool.execute.before` hook. For eligible code-symbol searches in indexed projects, TokenSave can block the native request and direct the agent to `tokensave_search` or `tokensave_files`.
+The managed plugin checks Kilo’s native `grep`, `glob` and `bash` calls through its pre-tool hook. A symbol search might get a redirect to `tokensave_search` to find definitions. A search limited to Markdown can run through Kilo’s native tool. Other MCP calls and unrelated tools pass through, and Kilo can continue with its original call if the TokenSave executable is unavailable. [CLI integration and live Kilo checks](https://github.com/tokensave-dev/tokensave-cli/pull/1393) · [Shared guardrail logic](https://github.com/tokensave-dev/tokensave-mcp/pull/27)
 
-MCP calls, documentation searches, supported native fallback paths and unrelated tools are not blocked by this adapter. Malformed requests and an unavailable hook binary fail open.
+That distinction matters when a session moves between source code and release notes. The same agent can use the graph to find a function and use its usual text search to find a sentence in the docs. The live checks for the integration exercised both paths in Kilo CLI 7.8.40. [Live verification](https://github.com/tokensave-dev/tokensave-cli/pull/1393)
 
-## Installation and control
+## Try it in the release candidate
 
-Once a CLI version containing the integration is available, `tokensave install --agent kilo` installs the managed plugin at `~/.config/kilo/plugin/tokensave.ts`. Installation preserves user-owned files, and uninstall removes only the managed plugin. `tokensave doctor --agent kilo` checks the plugin against the registered binary.
-
-Set `TOKENSAVE_DISABLE_GREP_HOOK=1` in the environment launching Kilo to disable the guardrail.
-
-The earlier Kilo rules and tool permissions are already described in the [rc.4 release notes](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v8.0.0-rc.4); the new plugin is a separate change.
-
-Read the [MCP implementation](https://github.com/tokensave-dev/tokensave-mcp/pull/27), [CLI integration](https://github.com/tokensave-dev/tokensave-cli/pull/1393) and [tracking issue](https://github.com/tokensave-dev/tokensave-cli/issues/1392) for details. No measured token-saving claim is made for this integration.
+Install RC5 using the prerelease instructions, then run `tokensave install --agent kilo` and start a fresh Kilo session. Run `tokensave doctor --agent kilo` to see whether the managed plugin matches the registered binary. To disable the guardrail, set `TOKENSAVE_DISABLE_GREP_HOOK=1` in the environment that launches Kilo. The release page lists packages by platform. [RC5 downloads](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v8.0.0-rc.5) · [Prerelease installation](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/docs/guide/INSTALLATION.md#release-candidates) · [Agent integration guide](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/docs/guide/AGENT-INTEGRATIONS.md)
