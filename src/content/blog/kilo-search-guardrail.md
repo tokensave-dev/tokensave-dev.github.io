@@ -5,7 +5,7 @@ date: 2026-12-11
 tags: [agents, kilo, release]
 ---
 
-TokenSave’s search guardrail for Kilo CLI is available in the fifth 8.0 release candidate. When Kilo tries an eligible native search for a code symbol in an indexed project, the guardrail gives it a concrete next step in TokenSave’s graph. [RC5 changelog](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/CHANGELOG.md#800-rc5---2026-12-10)
+TokenSave’s search guardrail for Kilo CLI is available in the fifth 8.0 release candidate. When Kilo tries an eligible native search for a code symbol in an indexed project, the guardrail gives it a concrete next step in TokenSave’s graph. [RC5 changelog](https://github.com/tokensave-dev/tokensave-cli/blob/v8.0.0-rc.5/CHANGELOG.md?plain=1#L31)
 
 ## What happens when Kilo searches
 
