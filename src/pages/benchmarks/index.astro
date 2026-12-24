@@ -95,18 +95,13 @@ cargo build --release --bin tokensave-bench
 ./target/release/tokensave-bench compare --baseline old.json --candidate target/retrieval.json</code></pre>
     <p>The repository's <code>benchmarks/retrieval/run.sh</code> runs the retrieval benchmark on four pinned open-source repositories, and its <code>historical/</code> folder keeps earlier results as baselines. Method and disclosure rules: <a href={`${benchRepo}/blob/main/METHODOLOGY.md`}>METHODOLOGY.md</a>.</p>
 
-    <h3>3. Full agent sessions: the agent workflow harness</h3>
-    <p>Runs real coding tasks with <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a> without TokenSave, with TokenSave, and with TokenSave plus its agent rules, then checks every answer itself and reports correctness, time, tool calls, tokens and cost. <strong>Every trial is a paid model run</strong>; <code>--budget</code> caps the spend per trial (2 USD by default).</p>
-    <pre tabindex="0" role="region" aria-label="Agent workflow harness commands"><code># In the tokensave-benchmarks checkout; needs Python 3.9+, git and an authenticated `claude`
-python3 scripts/agent-bench/agent_bench.py prepare --work ~/agent-bench \
-  --tokensave "$(command -v tokensave)"
-python3 scripts/agent-bench/agent_bench.py run --work ~/agent-bench \
-  --tokensave "$(command -v tokensave)" --model claude-sonnet-5-5 \
-  --repetitions 3 --warmup
-python3 scripts/agent-bench/agent_bench.py report --work ~/agent-bench --out report.md
-
-# Smaller runs: --only-tasks definition,callers  --only-arms baseline,tokensave</code></pre>
-    <p>Tasks, setups and the privacy rules for recorded data: <a href={`${benchRepo}/tree/main/scripts/agent-bench`}>scripts/agent-bench</a>.</p>
+    <h3>3. Full agent sessions: <code>tokensave-bench agent</code></h3>
+    <p>Runs real coding tasks with <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a> without TokenSave, with TokenSave, and optionally with TokenSave plus its agent rules. It checks every answer itself and reports correctness, time, tool calls, tokens and cost. <strong>Every trial is a paid model run</strong>; <code>--total-budget-cents</code> sets the highest total cost, and <code>agent plan</code> shows it without calling a model.</p>
+    <pre tabindex="0" role="region" aria-label="Agent benchmark commands"><code># In the tokensave-benchmarks checkout; needs git, Rust and Claude Code with an API key or login token
+./target/release/tokensave-bench agent plan --guided
+./target/release/tokensave-bench agent run --guided --out target/agent.jsonl
+./target/release/tokensave-bench agent report --input target/agent.jsonl</code></pre>
+    <p>Tasks, setups and options: <a href={`${benchRepo}#rust-agent-pilot`}>Rust agent pilot</a>. Published runs: <a href={`${benchRepo}/blob/main/benchmarks/agent-pilot/RESULTS.md`}>agent results</a>.</p>
   </section>
 </SiteLayout>
 

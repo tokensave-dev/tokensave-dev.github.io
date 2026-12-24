@@ -33,7 +33,7 @@ benchmarking no longer depends on the `tokensave` CLI crate.
   resolver-precision checks
   ([`scripts/resolver-precision/`](https://github.com/tokensave-dev/tokensave-benchmarks/tree/main/scripts/resolver-precision))
   and the end-to-end agent workflow harness
-  ([`scripts/agent-bench/`](https://github.com/tokensave-dev/tokensave-benchmarks/tree/main/scripts/agent-bench))
+  ([`scripts/agent-bench/`](https://github.com/tokensave-dev/tokensave-benchmarks/tree/cfbefa4332038b65a9d9663624dac9f7f5499df1/scripts/agent-bench))
   now run from one repository with automated pull-request smoke checks and
   weekly scheduled regression workflows.
 - **Audited methodology and schemas.**
