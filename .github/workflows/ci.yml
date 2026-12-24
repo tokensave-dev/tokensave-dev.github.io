@@ -27,8 +27,6 @@ jobs:
 
   accessibility:
     runs-on: ubuntu-latest
-    env:
-      PUBLIC_DEPLOY_CONTEXT: preview
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

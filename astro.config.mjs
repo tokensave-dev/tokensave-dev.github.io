@@ -2,7 +2,8 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
-  site: 'https://tokensave-dev.github.io',
+  site: "https://tokensave.dev",
+  integrations: [sitemap()],
   // The documentation moved to the standalone tokensave-docs site; keep the
   // old /docs/* URLs working for existing links and search results.
   redirects: {

@@ -8,6 +8,7 @@ The independent Astro product website for [tokensave.dev](https://tokensave.dev/
 |---|---|
 | `/` | Product, installation CTA, supported integrations and live community counter |
 | `/vs` and `/vs-*` | Comparison hub and eight migrated comparisons |
+| `/screenshots/` | Captures of the terminal app with commands and shortcuts |
 | `/benchmarks/` | Benchmark evidence, methodology and caveats |
 | `/blog/` | Product news and articles |
 | `/changelog/` | GitHub releases |

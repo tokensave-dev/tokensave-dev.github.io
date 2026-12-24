@@ -27,6 +27,28 @@ test("all pages use the shared layout, navigation and theme toggle", () => {
   assert.match(comparison, /getStaticPaths/);
 });
 
+test("SEO metadata uses the production domain and sitemap is enabled", () => {
+  const config = readFileSync("astro.config.mjs", "utf8");
+  const layout = readFileSync("src/layouts/SiteLayout.astro", "utf8");
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+  const lighthouseScript = readFileSync("scripts/lighthouse.mjs", "utf8");
+  assert.match(config, /site:\s*"https:\/\/tokensave\.dev"/);
+  assert.match(config, /integrations:\s*\[sitemap\(\)\]/);
+  assert.match(layout, /new URL\(Astro\.url\.pathname,\s*"https:\/\/tokensave\.dev"\)/);
+  assert.match(layout, /<link rel="canonical" href=\{canonical\} \/>/);
+  assert.match(layout, /\{preview && <meta name="robots" content="noindex, nofollow" \/>\}/);
+  assert.doesNotMatch(workflow.slice(workflow.indexOf("  accessibility:")), /PUBLIC_DEPLOY_CONTEXT:\s*preview/);
+  assert.match(lighthouseScript, /PUBLIC_DEPLOY_CONTEXT === "preview"/);
+
+  const lighthouse = JSON.parse(readFileSync("lighthouserc.json", "utf8"));
+  assert.equal(lighthouse.ci.collect.numberOfRuns, 3);
+  const assertions = lighthouse.ci.assert.assertions;
+  assert.deepEqual(assertions["categories:seo"], ["error", { minScore: 0.95 }]);
+  assert.deepEqual(assertions["categories:accessibility"], ["error", { minScore: 0.95 }]);
+  assert.deepEqual(assertions["categories:performance"], ["error", { minScore: 0.9 }]);
+  assert.deepEqual(assertions["categories:best-practices"], ["error", { minScore: 0.95 }]);
+});
+
 test("counter integration remains public read-only and attribution is retained", () => {
   const page = readFileSync("src/pages/index.astro", "utf8");
   const counter = readFileSync("src/lib/counter.js", "utf8");
@@ -82,4 +104,15 @@ test("changelog entries cover CLI, plugins and benchmarks with valid structure",
     const body = source.slice(source.indexOf("\n---\n") + 5);
     assert.doesNotMatch(body, /^#{1,2} /m, `${name}: use ### headings; the product name is the h2`);
   }
+});
+
+test("general GitHub links lead to the organization while stars and CLI installs point to the CLI", () => {
+  const page = readFileSync("src/pages/index.astro", "utf8");
+  const layout = readFileSync("src/layouts/SiteLayout.astro", "utf8");
+  const community = readFileSync("src/pages/community/index.astro", "utf8");
+  assert.ok(page.includes('href="https://github.com/tokensave-dev">View on GitHub</a>'));
+  assert.ok(layout.includes('href="https://github.com/tokensave-dev">GitHub</a>'));
+  assert.ok(page.includes('href="https://github.com/tokensave-dev/tokensave-cli">leave a star on the CLI repository</a>'));
+  assert.ok(community.includes('href={`${gh}/tokensave-cli`}>Star TokenSave on GitHub</a>'));
+  assert.ok(page.includes("cargo install --git https://github.com/tokensave-dev/tokensave-cli.git"));
 });

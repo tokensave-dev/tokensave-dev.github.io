@@ -1,0 +1,142 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const commit = "5de753aec860a28def2d237f4151545c78685f70";
+const source = `https://github.com/tokensave-dev/tokensave-cli/tree/${commit}`;
+const guides = `https://github.com/tokensave-dev/tokensave-cli/blob/${commit}/docs/guide`;
+const cliGuide = `${guides}/CLI-REFERENCE.md?plain=1`;
+const views = [
+  {
+    id: "overview",
+    title: "Overview",
+    command: "tokensave tui",
+    description: "Open the terminal app and jump to a view from the shared navigation.",
+    keys: "Press Ctrl+P to choose a view, [ or ] to switch views in a section, and ? for help.",
+    alt: "The Overview screen has the command picker open, listing views from Dashboard and Status to Tools and Clean.",
+    docs: `${cliGuide}#L114`,
+  },
+  {
+    id: "monitor",
+    title: "Monitor",
+    command: "tokensave tui monitor",
+    description: "See estimated token savings by project and tool as activity arrives.",
+    keys: "Press Tab to switch tables, / to filter rows, and Enter to inspect a project’s tools.",
+    alt: "Monitor shows estimated token savings for three demo projects, with the Projects table focused. The cards show an estimated cost of $0.14 today and $1.41 over seven days, and the coverage panel marks Claude data as complete.",
+    docs: `${guides}/TOKEN-TRACKING.md#live-monitor`,
+  },
+  {
+    id: "status",
+    title: "Status",
+    command: "tokensave tui status",
+    description: "Check index freshness, branches, and the breakdown of languages and symbol kinds.",
+    keys: "Press Tab to switch between distributions, use the arrows to scroll, and press R to reload.",
+    alt: "Status shows the demo repository’s checkout and index branches, sync time, graph totals, and tables for languages and node kinds.",
+    docs: `${cliGuide}#L127`,
+  },
+  {
+    id: "doctor",
+    title: "Doctor",
+    command: "tokensave tui doctor",
+    description: "Browse read-only checks for your installation, project, and agent integrations.",
+    keys: "Use the arrows to select a group, Enter to open its findings, Esc to go back, and R to rerun checks.",
+    alt: "Doctor shows diagnostic groups beside the selected group’s findings and a summary of issues and warnings.",
+    docs: `${cliGuide}#L151`,
+  },
+  {
+    id: "discover",
+    title: "Discover",
+    command: "tokensave tui discover",
+    description: "Review recorded Claude Code navigation turns for opportunities to use TokenSave graph queries.",
+    keys: "Press Tab to switch categories and Bash exclusions, Enter to inspect a row, and T to change the reporting window.",
+    alt: "The Discover view shows that nine of ten replaceable demo turns had measured tool-result sizes. Grep is selected, with suggested TokenSave queries and estimated recoverable input tokens in the detail panel.",
+    docs: `${cliGuide}#L333`,
+  },
+  {
+    id: "vulnerabilities",
+    title: "Vulnerabilities",
+    command: "tokensave tui vuln-reachability",
+    description: "See which cached advisories affect dependencies that your indexed code calls. The view stays offline until you confirm an online check.",
+    keys: "Press F to filter by verdict, / to search, Enter to inspect the evidence, and O to check OSV online.",
+    alt: "The Vulnerabilities view lists four fictional advisories: one reachable, one imported but not called, one not reachable, and one unknown. The detail panel shows the call path for the reachable advisory.",
+    docs: `${cliGuide}#L346`,
+  },
+  {
+    id: "explore",
+    title: "Explore",
+    command: "tokensave tui explore open_read_only",
+    description: "Search indexed symbols, preview their source, and follow callers, callees, and impact.",
+    keys: "Press / to search, Tab to switch between results, callers, callees, impact, and dead code, and Enter to follow a symbol.",
+    alt: "Explore shows search results for open_read_only in the TokenSave repository beside a detail panel with the selected function’s location, metrics, and source preview.",
+    docs: `${cliGuide}#L268`,
+  },
+  {
+    id: "quality-diff",
+    title: "Quality Diff",
+    command: "tokensave tui quality-diff --base main --target feature/routing",
+    description: "Compare code-quality findings between two indexed branches.",
+    keys: "Press F to change the status filter, / to search, L to read the limitations, and B to choose other branches.",
+    alt: "Quality Diff compares two demo branches and reports four regressions, one resolved finding, and one improvement. The detail panel shows complexity rising from 12 to 21 in the selected function.",
+    docs: `${cliGuide}#L295`,
+  },
+  {
+    id: "bench",
+    title: "Bench",
+    command: "tokensave tui bench",
+    description: "Run the retrieval benchmark on your index and compare runs in the same session. It estimates context size and does not measure correctness.",
+    keys: "Press Enter or S to start, Esc to cancel, and S again to repeat the run and see the change.",
+    alt: "The Bench view before a run on the demo TokenSave repository. It lists the project, index branch, built-in set of ten queries and node limit, and says that tokens are estimates and correctness is not measured.",
+    docs: `${cliGuide}#L312`,
+  },
+  {
+    id: "install",
+    title: "Install",
+    command: "tokensave tui install",
+    description: "Review and change agent integrations, with the affected files listed before anything is written.",
+    keys: "Press Space to mark changes, Enter to review them, Y to apply the reviewed changes, and G to switch between global and project scope.",
+    alt: "Install lists the supported agents with their state. TokenSave is installed for Claude Code and Codex CLI, and Cursor is marked Could not check. The detail panel lists the files managed for Claude Code.",
+    docs: `${cliGuide}#L196`,
+  },
+];
+---
+
+<SiteLayout title="Screenshots | TokenSave" description="See the views of the TokenSave Ratatui terminal app, from live monitoring to code exploration and agent setup.">
+  <header class="intro">
+    <h1>Screenshots</h1>
+    <p>Explore the Ratatui terminal app for TokenSave. These development previews use demo data and were built as <code>8.0.0-rc.8</code>. Select an image to open it at full size.</p>
+  </header>
+
+  <nav class="jump-links" aria-label="Screenshot views">
+    <ul>
+      {views.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}
+    </ul>
+  </nav>
+
+  {views.map(({ id, title, command, description, keys, alt, docs }) => (
+    <section class="view" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <p>{description}</p>
+      <p><code>{command}</code></p>
+      <a class="capture" href={`/screenshots/${id}.png`} aria-label={`Open full-size ${title} screenshot`} aria-describedby={`${id}-description`}>
+        <img id={`${id}-description`} src={`/screenshots/${id}.png`} alt={alt} width="1332" height="516" loading={id === "overview" ? "eager" : "lazy"} decoding="async" />
+      </a>
+      <p>{keys}</p>
+      <p>Captured from <a href={source}>CLI revision <code>{commit.slice(0, 7)}</code></a>.</p>
+      <a href={docs}>{title} command reference</a>
+    </section>
+  ))}
+</SiteLayout>
+
+<style>
+  .intro { padding: clamp(1rem, 5vw, 3rem) 0 1rem; }
+  .intro h1 { font-size: clamp(2.15rem, 6vw, 3.75rem); margin: 0 0 .75rem; }
+  .intro p { color: var(--muted); max-width: 68ch; }
+  .jump-links { padding: .8rem 0 1.15rem; }
+  .jump-links ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; margin: 0; padding: 0; }
+  .jump-links a { text-decoration: underline; }
+  .view { border-top: 1px solid var(--border); padding-top: 1.5rem; margin-bottom: 2.5rem; }
+  .view h2 { margin: 0 0 .6rem; }
+  .view p { margin: .55rem 0; }
+  .view code { overflow-wrap: anywhere; }
+  .capture { display: block; margin: 1rem 0; border: 1px solid var(--muted); border-radius: .55rem; }
+  .capture img { display: block; width: 100%; height: auto; border-radius: inherit; }
+</style>

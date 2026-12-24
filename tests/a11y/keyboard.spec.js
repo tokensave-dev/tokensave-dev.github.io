@@ -3,7 +3,7 @@
 import { test, expect } from "@playwright/test";
 import { stubNetwork } from "./helpers.js";
 
-const pages = ["/", "/vs/", "/vs-serena/", "/vs-graphify/", "/benchmarks/", "/community/", "/accessibility/", "/404.html"];
+const pages = ["/", "/vs/", "/vs-serena/", "/vs-graphify/", "/benchmarks/", "/community/", "/screenshots/", "/accessibility/", "/404.html"];
 
 test.beforeEach(async ({ page }) => stubNetwork(page));
 
