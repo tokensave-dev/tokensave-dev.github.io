@@ -52,7 +52,7 @@ const benchRepo = "https://github.com/tokensave-dev/tokensave-benchmarks";
 
   <section aria-labelledby="run-yourself">
     <h2 id="run-yourself">Run the benchmarks yourself</h2>
-    <p>Three tools, from the quickest to the most complete. The first ships with TokenSave; the other two are in the <a href={benchRepo}>tokensave-benchmarks repository</a>.</p>
+    <p>Three tools, from the quickest to the most complete. The first ships with TokenSave; the other two are in the <a href={benchRepo}>tokensave-benchmarks repository</a>. To measure Codex, OpenCode, Copilot or another agent, see <a href="#other-agents">With other agents</a>.</p>
 
     <h3>1. On your own project: <code>tokensave bench</code></h3>
     <p>Asks 10 everyday questions about the project (how configuration is loaded, where the entry point is, how errors propagate…) and compares, for each one, the tokens TokenSave returns with the tokens of the files that context comes from, read in full. It runs locally and makes no model calls.</p>
@@ -103,6 +103,71 @@ cargo build --release --bin tokensave-bench
 ./target/release/tokensave-bench agent run --guided --out target/agent.jsonl
 ./target/release/tokensave-bench agent report --input target/agent.jsonl</code></pre>
     <p>Tasks, setups and options: <a href={`${benchRepo}#rust-agent-pilot`}>Rust agent pilot</a>. Published runs: <a href={`${benchRepo}/blob/main/benchmarks/agent-pilot/RESULTS.md`}>agent results</a>.</p>
+
+    <h3 id="other-agents">4. With other agents: Codex, OpenCode, Copilot and more</h3>
+    <p><code>tokensave bench</code> and the <code>tokensave-bench</code> retrieval, indexing and MCP commands do not run an agent, so their results do not depend on the one you use. <code>tokensave-bench agent</code> currently runs Claude Code only. For any other agent, run the same task yourself without and with TokenSave. <strong>Every run uses your own plan or API credits.</strong></p>
+
+    <h4>Prepare two checkouts</h4>
+    <p>Use separate clones of the same commit and index only one of them. Choose a question with an answer you can check, and a model that stays the same in every run. If the project's own agent instructions (such as <code>AGENTS.md</code>) mention TokenSave, remove that text from both clones.</p>
+    <pre tabindex="0" role="region" aria-label="Prepare the two checkouts"><code>mkdir -p ~/bench
+git clone /path/to/your/project ~/bench/without
+git clone /path/to/your/project ~/bench/with
+(cd ~/bench/with && tokensave init)
+
+export MODEL="your-model-id"   # OpenCode: provider/model
+export PROMPT="Which functions call parse_config? List each as path::function."</code></pre>
+
+    <h4>Switch TokenSave off and on</h4>
+    <p>Uninstalling removes the MCP server, rules and hooks for that agent, so the baseline has no trace of them. It also removes tool approvals you added for TokenSave. Run the agent's block below after each switch.</p>
+    <pre tabindex="0" role="region" aria-label="Switch TokenSave off and on"><code># Before a run without TokenSave (codex, opencode, copilot, ...)
+tokensave uninstall --agent codex --keep-git-hooks
+
+# Before a run with TokenSave
+tokensave install --agent codex --git-hook no</code></pre>
+
+    <h4>Codex CLI</h4>
+    <pre tabindex="0" role="region" aria-label="Codex CLI benchmark commands"><code># Without: `codex mcp list` must not show tokensave
+codex exec --json --sandbox read-only -m "$MODEL" -C ~/bench/without "$PROMPT" > codex-without-1.jsonl
+
+# With: `codex mcp list` must show tokensave as enabled
+codex exec --json --sandbox read-only -m "$MODEL" -C ~/bench/with "$PROMPT" > codex-with-1.jsonl</code></pre>
+    <p>Token usage is in the <code>turn.completed</code> events. Codex skips the TokenSave shell hook until you trust it with <code>/hooks</code>; say in your results whether you did.</p>
+
+    <h4>OpenCode</h4>
+    <pre tabindex="0" role="region" aria-label="OpenCode benchmark commands"><code># After each switch, restart the background server so it reads the new configuration
+opencode service restart
+
+# Without: `opencode mcp list` must not show tokensave
+(cd ~/bench/without && opencode run --format json -m "$MODEL" "$PROMPT") > opencode-without-1.jsonl
+
+# With: wait until `opencode mcp list` shows tokensave as connected
+(cd ~/bench/with && opencode mcp list)
+(cd ~/bench/with && opencode run --format json -m "$MODEL" "$PROMPT") > opencode-with-1.jsonl</code></pre>
+    <p>Token usage is in the <code>step_finish</code> events. These commands are for OpenCode 2. MCP servers connect in the background, so a run started too early may not have the TokenSave tools.</p>
+
+    <h4>GitHub Copilot CLI</h4>
+    <pre tabindex="0" role="region" aria-label="GitHub Copilot CLI benchmark commands"><code># Without: `copilot mcp list` must not show tokensave
+copilot -C ~/bench/without --model "$MODEL" --allow-all-tools --deny-tool=write \
+  --output-format json --usage-output-file copilot-without-1.usage.json \
+  -p "$PROMPT" > copilot-without-1.jsonl
+
+# With: `copilot mcp list` must show tokensave
+copilot -C ~/bench/with --model "$MODEL" --allow-all-tools --deny-tool=write \
+  --output-format json --usage-output-file copilot-with-1.usage.json \
+  -p "$PROMPT" > copilot-with-1.jsonl</code></pre>
+    <p>Token usage is in the <code>.usage.json</code> files. <code>--allow-all-tools</code> lets the agent run shell commands without asking, so use it only in clones you can throw away.</p>
+
+    <h4>Any other supported agent</h4>
+    <p>The same steps work with every agent that <code>tokensave install --agent</code> accepts, including Cursor, Gemini CLI, Qwen Code and Zed: see the <a href="https://docs.tokensave.dev/integrations/agents/">list of agents and identifiers</a>. If the agent has no command for scripted runs, start a new session for each run, paste the same prompt and note the usage it reports.</p>
+
+    <h4>Compare the results</h4>
+    <ul>
+      <li>Run each side at least three times and alternate which goes first, because provider caching can favor later runs.</li>
+      <li>Check every answer. A cheaper wrong answer is not a saving.</li>
+      <li>Confirm that the runs with TokenSave actually called its tools, and that the others did not.</li>
+      <li>Report both sides: tokens (cached separately), tool calls, cost, time and correct answers, with the number of runs and the range.</li>
+      <li>Compare each agent only with itself. Agents count tokens differently.</li>
+    </ul>
   </section>
 </SiteLayout>
 
