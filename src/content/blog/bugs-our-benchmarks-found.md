@@ -16,11 +16,11 @@ A benchmark that only measures time would have found none of these bugs. Skippin
 
 So our benchmarks check every answer before its time counts. A failed call or a wrong answer is never a timing sample. For large repositories, we first read the source, write down the right answer, and only then ask TokenSave.
 
-## The bug that three agents ran into
+## A call that led to a test
 
 **Status: fixed in 8.0.0-rc.8** ([pull request](https://github.com/tokensave-dev/tokensave-core/pull/113))
 
-The first bug came from a benchmark with real agents. The task was to find all callers of a function in the Helix editor. Of 20 answers that used TokenSave, three missed one of them.
+The first bug came from a benchmark with real agents. The task was to find all seven callers of a function in the Helix editor. Of 20 answers that used TokenSave, three were incomplete.
 
 Before that, while preparing the task, we had noticed something odd in the graph. The file `path.rs` has a function `expand_tilde`, and a test with the same name further down:
 
@@ -39,7 +39,7 @@ mod tests {
 
 TokenSave linked the call to the test. If several functions have the same name, it gives points to each candidate, and being close to the call gives extra points. The test is 20 lines away and the real function 254, so the test won. But Rust does not work that way: code outside the test module cannot reach that function by its plain name.
 
-Now TokenSave follows this rule. We cannot prove that the bug caused the three incomplete answers, because the records do not contain what the agent read. With the fix, 20 of 20 answers were complete. The previous release, tested next to it, had 12 of 20. The [post about agent benchmarks](/blog/real-world-agent-benchmarks/) has the whole comparison, including the runs without TokenSave.
+Now TokenSave follows this rule. For the first three incomplete answers, we can only say that this bug is a likely cause. A later run shows it more clearly: with the previous release, 12 of 20 answers were correct, and six of the eight wrong ones missed exactly this caller. With the fix, 20 of 20 were correct. The [post about agent benchmarks](/blog/real-world-agent-benchmarks/) has the whole comparison, including the runs without TokenSave.
 
 ## Links to the wrong place
 
@@ -167,7 +167,7 @@ Most of these bugs first appeared somewhere in a repository with thousands of fi
 1. **Read the source** and decide who is wrong. Sometimes it is us. In C#, two of our expectations were too strict, and we corrected them and published both runs.
 2. **Rebuild the problem in a few lines.** If the small example works, we have not understood the cause yet. Some problems in C# are still at this point, so we have not reported them.
 3. **Describe what happens, what should happen and who is affected.** If we have not looked for the cause in the code, the report says so.
-4. **Keep the case.** The wrong answers are stored as a baseline. Our automatic tests accept the known ones and fail on a new one.
+4. **Keep the case.** The wrong answers are stored as a baseline. For the smaller code collections, our automatic tests accept the known ones and fail on a new one.
 5. **Measure again after the fix,** on the same code.
 
 ## What you can do today
