@@ -96,8 +96,9 @@ cargo build --release --bin tokensave-bench
     <p>The repository's <code>benchmarks/retrieval/run.sh</code> runs the retrieval benchmark on four pinned open-source repositories, and its <code>historical/</code> folder keeps earlier results as baselines. Method and disclosure rules: <a href={`${benchRepo}/blob/main/METHODOLOGY.md`}>METHODOLOGY.md</a>.</p>
 
     <h3>3. Full agent sessions: <code>tokensave-bench agent</code></h3>
-    <p>Runs real coding tasks with <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a> without TokenSave, with TokenSave, and optionally with TokenSave plus its agent rules. It checks every answer itself and reports correctness, time, tool calls, tokens and cost. <strong>Every trial is a paid model run</strong>; <code>--total-budget-cents</code> sets the highest total cost, and <code>agent plan</code> shows it without calling a model.</p>
-    <pre tabindex="0" role="region" aria-label="Agent benchmark commands"><code># In the tokensave-benchmarks checkout; needs git, Rust and Claude Code with an API key or login token
+    <p>Runs a real coding task with <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a> without TokenSave, with TokenSave, and optionally with TokenSave plus its agent rules. It checks every answer itself and reports correctness, time, tool calls, tokens and cost. <strong>Every trial is a paid model run</strong>; <code>--total-budget-cents</code> limits the estimated total cost, and <code>agent plan</code> shows the limit without calling a model. <code>--task</code> selects the task.</p>
+    <pre tabindex="0" role="region" aria-label="Agent benchmark commands"><code># In the tokensave-benchmarks checkout; needs git, Rust, tokensave and Claude Code
+# Set ANTHROPIC_API_KEY, or CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`
 ./target/release/tokensave-bench agent plan --guided
 ./target/release/tokensave-bench agent run --guided --out target/agent.jsonl
 ./target/release/tokensave-bench agent report --input target/agent.jsonl</code></pre>
