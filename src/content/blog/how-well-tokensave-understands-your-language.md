@@ -8,7 +8,7 @@ tags: [benchmarks, languages, code-graph]
 
 TokenSave builds a graph of your code: which functions and types exist, and which one calls which. An agent can only trust that graph if its links are right. So we chose difficult places in 16 large open source repositories, worked out the right answers from the source code, and compared them with what TokenSave says.
 
-In short: **TokenSave found 59 of 65 symbols, but only 103 of 168 checks of links between them were right.** We chose the hard cases on purpose, so this is not an error rate for normal code. It is a map of what we have to repair.
+In short: **TokenSave found 59 of 65 symbols, but only 101 of 168 checks of links between them were right.** We chose the hard cases on purpose, so this is not an error rate for normal code. It is a map of what we have to repair.
 
 These results cover Rust, TypeScript, Python, Go, C, C++, JavaScript and C#, with the pre-release TokenSave 8.0.0-rc.8. More languages are being measured in [issue #8](https://github.com/tokensave-dev/tokensave-benchmarks/issues/8).
 
@@ -30,28 +30,28 @@ The expected answers come from the source and not from TokenSave's output. For t
 
 | Language | Repositories | Symbols | Links | Questions, TokenSave | Questions, `git grep` |
 | --- | --- | ---: | ---: | ---: | ---: |
-| C | Git, Linux | 7 of 8 | 12 of 16 | 4 of 5 | 5 of 5 |
-| Go | Kubernetes, Prometheus | 4 of 5 | 14 of 18 | 5 of 6 | 6 of 6 |
+| C | Git, Linux | 7 of 8 | 11 of 16 | 4 of 5 | 5 of 5 |
+| Go | Kubernetes, Prometheus | 4 of 5 | 13 of 18 | 5 of 6 | 6 of 6 |
 | JavaScript | webpack, Node.js | 6 of 7 | 15 of 20 | 4 of 4 | 4 of 4 |
 | Rust | Tokio, Rust standard library | 8 of 11 | 20 of 29 | 5 of 7 | 7 of 7 |
 | TypeScript | TypeScript, VS Code | 9 of 9 | 11 of 18 | 6 of 6 | 6 of 6 |
 | C# | ASP.NET Core, Roslyn | 9 of 9 | 12 of 22 | 4 of 5 | 5 of 5 |
 | C++ | OpenCV, LLVM | 8 of 8 | 11 of 26 | 3 of 4 | 4 of 4 |
 | Python | Django, NumPy | 8 of 8 | 8 of 19 | 4 of 6 | 6 of 6 |
-| **All** | **16** | **59 of 65** | **103 of 168** | **35 of 43** | **43 of 43** |
+| **All** | **16** | **59 of 65** | **101 of 168** | **35 of 43** | **43 of 43** |
 
 </div>
 
-**Please do not read this as a ranking of languages.** Each language has its own questions, and some sets are harder than others. A single gap can also cause several misses. In Go, one missing symbol explains three of the five wrong answers in the first two columns.
+**Please do not read this as a ranking of languages.** Each language has its own questions, and some sets are harder than others. A single gap can also cause several misses. In Go, one missing symbol explains three of the six wrong answers in the first two columns.
 
 ### Links that are missing, and links that are wrong
 
-These are different problems for an agent. If a link is missing, it may overlook a caller. If a link is wrong, it reads code that has nothing to do with the question.
+These are different problems for an agent. If a link is missing, it may overlook a caller. If a link is wrong, it reads code that has nothing to do with the question. If the target is not in the index at all, we cannot check a link that must not exist, so we count it as wrong. This happened twice.
 
 | | Right |
 | --- | ---: |
 | Links that must exist | 58 of 104 |
-| Links that must not exist | 45 of 64 |
+| Links that must not exist | 43 of 64 |
 
 ## Why `git grep` has a perfect score
 
@@ -101,14 +101,14 @@ Calls through a module, calls on `self`, functions passed as arguments and all s
 
 ## The pattern behind the errors
 
-Across the languages, most of the misses have one of four causes:
+Across the languages, we keep seeing the same four situations:
 
 1. **A name was changed on the way:** aliases, re-exports, `package.json` exports.
 2. **Only the name was compared.** `append`, `set`, `get` and `select` exist everywhere. Without the type of the object, a link by name alone is a guess.
 3. **The code is not where the parser expects it,** for example inside a macro.
 4. **Several functions share one name,** as with overloads or methods defined outside their class.
 
-The second cause matters most for you, because it creates links that look right and are not.
+The second one matters most for you, because it creates links that look right and are not.
 
 ## What this means for you
 
@@ -118,7 +118,7 @@ The second cause matters most for you, because it creates links that look right 
 
 ## What happens next
 
-We reported the problems that we could show in a few lines of code: [Rust](https://github.com/tokensave-dev/tokensave-core/issues/130), [Python](https://github.com/tokensave-dev/tokensave-core/issues/131), [Go](https://github.com/tokensave-dev/tokensave-core/issues/132), [C++](https://github.com/tokensave-dev/tokensave-core/issues/133), [C](https://github.com/tokensave-dev/tokensave-core/issues/134) and [JavaScript](https://github.com/tokensave-dev/tokensave-core/issues/135). They are all still open. The answers of rc.8 are stored as a baseline, and our automatic tests fail if a case that is right today becomes wrong.
+We reported the problems that we could show in a few lines of code: [Rust](https://github.com/tokensave-dev/tokensave-core/issues/130), [Python](https://github.com/tokensave-dev/tokensave-core/issues/131), [Go](https://github.com/tokensave-dev/tokensave-core/issues/132), [C++](https://github.com/tokensave-dev/tokensave-core/issues/133), [C](https://github.com/tokensave-dev/tokensave-core/issues/134) and [JavaScript](https://github.com/tokensave-dev/tokensave-core/issues/135). They are all still open. The answers of rc.8 are stored as a baseline, and for the smaller code collections, our automatic tests fail if a case that is right today becomes wrong.
 
 After a fix, we run the same questions again and publish the difference.
 
