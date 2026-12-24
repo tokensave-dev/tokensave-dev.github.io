@@ -74,7 +74,7 @@ void OpA::makeExpr(int a) {}
 void OpB::makeExpr(int a) {}
 ```
 
-Both functions are stored as `makeExpr`, without their class. A call to one of them then stops at the header, or leads to the wrong one. Some functions with a full name, such as `llvm::StringRef::compare_insensitive`, lose their name completely and cannot be found.
+Both functions are stored as `makeExpr`, without their class. A call to one of them then stops at the header, or leads to the wrong one. Some functions whose name is written with namespace and class, such as `compare_insensitive` of `llvm::StringRef`, lose their name completely and cannot be found.
 
 ## Links that are missing
 
