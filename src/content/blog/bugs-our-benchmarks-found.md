@@ -1,14 +1,15 @@
 ---
 title: "The bugs our benchmarks found in TokenSave"
 description: "Benchmarks are supposed to measure speed. Ours also found wrong call links, missing files and empty answers. Here are the bugs, how small examples made them clear, and what is fixed."
-date: 2026-12-24
-draft: true
+date: 2026-12-28
 tags: [benchmarks, bugs, quality]
 ---
 
 We built our benchmarks to find out whether TokenSave saves time and money. Some of their most useful results are bugs: calls linked to the wrong function, source files missing from the index, and an answer that came back empty although TokenSave knew it.
 
-This post lists what we found while testing the pre-release TokenSave 8.0.0-rc.8 and the versions before it, how we got from a strange number to a report that can be fixed, and what you can do until then. One bug is fixed. The others are open, and we say so for each of them.
+This post lists what we found while testing the pre-release TokenSave 8.0.0-rc.8 and the versions before it, how we got from a strange number to a report that can be fixed, and what you can do until then. The statuses below distinguish the original findings from subsequent issue closures. A closed report does not by itself establish availability in a released build.
+
+The historical live-agent figures below are descriptive, not confirmatory: an isolation audit identified possible evaluation leakage, without evidence of actual exploitation. See the [benchmark isolation retrospective](/blog/benchmark-isolation-lessons/).
 
 ## A fast wrong answer is worse than a slow one
 
@@ -45,7 +46,7 @@ Now TokenSave follows this rule. For the first three incomplete answers, we can 
 
 ### A standard function that leads to another project
 
-**Status: open** ([report](https://github.com/tokensave-dev/tokensave-core/issues/136))
+**Status: report closed; release verification pending** ([report](https://github.com/tokensave-dev/tokensave-core/issues/136))
 
 ```rust
 // crate a, without any dependency
@@ -134,13 +135,13 @@ These are the most dangerous ones, because nothing tells you that something is m
 
 ### Half a file
 
-**Status: open** ([report](https://github.com/tokensave-dev/tokensave-core/issues/134))
+**Status: report closed; release verification pending** ([report](https://github.com/tokensave-dev/tokensave-core/issues/134))
 
 The index of `mm/madvise.c` in Linux ends at line 361 of about 2,270. TokenSave reports no error and counts the file as indexed. A check that only counts files would say that everything is fine.
 
 ### Source files in a folder called `build`
 
-**Status: open** ([report](https://github.com/tokensave-dev/tokensave-core/issues/137))
+**Status: report closed; release verification pending** ([report](https://github.com/tokensave-dev/tokensave-core/issues/137))
 
 A `build` folder usually holds generated files, so TokenSave skips it, unless Git tracks what is inside. For a project that is a Git submodule of the indexed one, this exception does not work. In our own workspace, three real source files were missing.
 
@@ -148,7 +149,7 @@ A `build` folder usually holds generated files, so TokenSave skips it, unless Gi
 
 ### An empty answer that should be a long one
 
-**Status: open** ([report](https://github.com/tokensave-dev/tokensave-mcp/issues/92))
+**Status: report closed; release verification pending** ([report](https://github.com/tokensave-dev/tokensave-mcp/issues/92))
 
 The MCP server limits the size of its answers. If the first match alone is too large, it drops every match and returns an empty list. In Roslyn, a search for the callers of `IsValid` with high limits returned only `"omitted": 15`. The callers were in the index.
 
