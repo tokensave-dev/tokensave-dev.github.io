@@ -1,8 +1,7 @@
 ---
 title: "How well does TokenSave understand your language?"
 description: "We checked TokenSave against the source code of 32 repositories in 16 languages. It finds almost every symbol we tested, but on difficult code it still gets many call links wrong."
-date: 2026-12-24
-draft: true
+date: 2027-01-04
 tags: [benchmarks, languages, code-graph]
 ---
 
@@ -74,7 +73,7 @@ Suppose we check that a call does *not* lead to the wrong function. If TokenSave
 
 For the 73 questions that TokenSave answered correctly, it was faster than `git grep` in 26, and its answer was smaller in one.
 
-So what is a code graph good for? That depends on how much searching it saves. We measured this separately, with real agents: [in caller searches, TokenSave cut the estimated cost by 33% to 72%, and in other tasks we found no saving](/blog/real-world-agent-benchmarks/).
+The end-to-end benefit of a code graph depends on the searching it saves. Historical live-agent cost comparisons are awaiting revalidation after an isolation audit; see the [benchmark isolation retrospective](/blog/benchmark-isolation-lessons/). The deterministic checks here are a separate evaluation, not evidence of agent cost savings.
 
 ## What works and what does not
 
@@ -168,7 +167,7 @@ The second one matters most for you, because it creates links that look right an
 
 ## What happens next
 
-We reported the problems that we could show in a few lines of code: [Rust](https://github.com/tokensave-dev/tokensave-core/issues/130), [Python](https://github.com/tokensave-dev/tokensave-core/issues/131), [Go](https://github.com/tokensave-dev/tokensave-core/issues/132), [C++](https://github.com/tokensave-dev/tokensave-core/issues/133), [C](https://github.com/tokensave-dev/tokensave-core/issues/134) and [JavaScript](https://github.com/tokensave-dev/tokensave-core/issues/135). They are all still open. The problems in the eight languages that we added last are described on their pages, but not reported yet. The answers of rc.8 are stored as a baseline, and for the smaller code collections, our automatic tests fail if a case that is right today becomes wrong.
+We reported the problems that we could show in a few lines of code: [Rust](https://github.com/tokensave-dev/tokensave-core/issues/130), [Python](https://github.com/tokensave-dev/tokensave-core/issues/131), [Go](https://github.com/tokensave-dev/tokensave-core/issues/132), [C++](https://github.com/tokensave-dev/tokensave-core/issues/133), [C](https://github.com/tokensave-dev/tokensave-core/issues/134) and [JavaScript](https://github.com/tokensave-dev/tokensave-core/issues/135). As of 25 December, the C report (#134) is closed; the other five remain open. Closure does not establish availability in a released build. The problems in the eight languages that we added last are described on their pages, but not reported yet. The answers of rc.8 are stored as a baseline, and for the smaller code collections, our automatic tests fail if a case that is right today becomes wrong.
 
 After a fix, we run the same questions again and publish the difference.
 
