@@ -1,6 +1,6 @@
 ---
 title: "What our real-world agent benchmarks are teaching us about TokenSave"
-description: "In repeated Claude Code runs, TokenSave cut the estimated cost of caller searches by 33% to 72%. In other tasks we found no saving, and one cost 10% more."
+description: "Historical agent benchmark results, their limitations, and how we addressed potential evaluation leakage."
 date: 2026-12-24
 tags: [benchmarks, agents, performance, mcp]
 ---
@@ -10,6 +10,26 @@ Does a code graph make a coding agent cheaper? It depends on the task. When Clau
 This is a progress report, not a general promise. We publish the failed and unclear experiments next to the good ones, because we want to know where TokenSave helps, where it gets in the way and what we have to improve. The work is tracked in [issue #3](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3) of our benchmark repository.
 
 All results come from pre-release versions of TokenSave 8.0.0 ("rc" means release candidate): published ones, or our own build of rc.6 with one fix added. The latest stable release is still [v7.19.1](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.19.1).
+
+## Update — 25 December 2026: benchmark isolation
+
+After publishing this report, we audited the benchmark runner and found that 46 of 52 historical record files came from runs where an isolation failure was possible. We reproduced the isolation weaknesses, but found no record showing that an agent actually exploited them. This is not a finding that 46 results are incorrect.
+
+The numbers below are preserved as historical observations, not independently revalidated evidence of savings. In particular, access to other indexed projects through the graph root was specific to the TokenSave arms, so we cannot assume that the comparison was equally affected on both sides.
+
+### What we found and changed
+
+The runner did not fully separate agent sessions, their MCP servers and code submitted for grading from protected evaluation resources. Earlier runs could expose held-out tests; other weaknesses involved access outside the intended project, operator resources and shared grading state.
+
+In [benchmark PR #112](https://github.com/tokensave-dev/tokensave-benchmarks/pull/112), we introduced Bubblewrap isolation for files, processes and IPC, additional Landlock restrictions, network isolation for graders and fresh grading copies. Strict runs check the isolation prerequisites before paid calls and fail closed when a required layer is unavailable. An explicit unsandboxed override is recorded in the manifest.
+
+Negative controls and tests with the real TokenSave server passed, but at the time of this update no paid live-agent session had run under the new sandbox. Remaining reliability work is tracked in [#113](https://github.com/tokensave-dev/tokensave-benchmarks/issues/113).
+
+### How we will revalidate the results
+
+We plan to resolve the remaining sandbox issues, run a live-agent smoke test, repeat affected comparisons with pinned configurations and publish the new records alongside the originals. We will reassess cost and correctness claims rather than assume the original conclusions hold. The estimated maximum budget for repeating the affected main runs is $159.24; those reruns have not started.
+
+See the [isolation audit](https://github.com/tokensave-dev/tokensave-benchmarks/blob/main/benchmarks/agent-pilot/ISOLATION.md) and [tracking issue #104](https://github.com/tokensave-dev/tokensave-benchmarks/issues/104).
 
 ## The results at a glance
 
@@ -315,11 +335,13 @@ The full analysis is in [what the agents did](https://github.com/tokensave-dev/t
 - **Known code.** The projects are public, so the models may have seen them in training. That applies with and without TokenSave.
 - **Early runs were less isolated.** In the runs of 20 December, including the bug fix, Claude Code used a normal home folder. No instructions were loaded. All later runs in this post use an isolated home. The Helix caller search was repeated that way, with a similar cost ratio. That run replaced a provisional one of the same day in a normal home, which had 20 of 20 correct answers without TokenSave, 19 of 20 with it and a cost ratio of 0.51.
 - **Built-in plugins** of Claude Code may have been active on both sides, also in later runs.
-- **Access to other files.** Until 23 December, agents on both sides could in theory open files outside their copy of the code. For the tasks with hidden tests, that includes the folder with the tests. The prompts did not mention it, but our records cannot show whether anyone did. This is now blocked.
+- **Access to other files.** Until 23 December, agents on both sides could in theory open files outside their copy of the code. For the tasks with hidden tests, that includes the folder with the tests. The prompts did not mention it, but our records cannot show whether anyone did. The initial mitigation did not address every isolation path; see the 25 December update above.
 
 ## Try it yourself
 
 The [benchmark repository](https://github.com/tokensave-dev/tokensave-benchmarks) has the records of every trial, the exact versions, the commands and [one table with all runs](https://github.com/tokensave-dev/tokensave-benchmarks/blob/2928480e7dfe2f599cfa4336078714d45eec0543/benchmarks/agent-pilot/RESULTS.md), also the pilots. The records leave out prompts, answers and local paths. That protects private data, but it also means that we cannot look up why a certain answer was wrong.
+
+Strict isolation now requires Linux 6.12 or later and Bubblewrap with user namespaces. Do not use the unsandboxed override for confirmatory comparisons.
 
 To repeat the main comparisons, build `tokensave-bench` and replace the path of the TokenSave program. **These commands call a paid model.** In this order, they find callers in Helix, find callers in TokenSave Core and fix the bug in two files. Each one stops starting trials when the estimated cost could pass the limit that you give in cents. The three limits together are $32.89:
 
@@ -354,7 +376,7 @@ You can follow the work in [issue #3](https://github.com/tokensave-dev/tokensave
 
 ## What we take from this
 
-TokenSave can make finding callers much cheaper and faster. It does not make every task cheaper, and before rc.8, a bug made it miss a caller in our Helix task. The runs without a saving and the missed callers taught us as much as the best numbers.
+Historical runs suggest that TokenSave may make finding callers cheaper and faster, but the affected comparisons need revalidation under strict isolation. They do not establish savings for every task. Before rc.8, a bug made it miss a caller in our Helix task. The runs without a saving and the missed callers taught us as much as the best numbers.
 
 We will keep doing this: measure what real agents do, fix what goes wrong, and run the same tasks again.
 
