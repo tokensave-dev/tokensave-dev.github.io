@@ -13,23 +13,7 @@ All results come from pre-release versions of TokenSave 8.0.0 ("rc" means releas
 
 ## Update — 25 December 2026: benchmark isolation
 
-After publishing this report, we audited the benchmark runner and found that 46 of 52 historical record files came from runs where an isolation failure was possible. We reproduced the isolation weaknesses, but found no record showing that an agent actually exploited them. This is not a finding that 46 results are incorrect.
-
-The numbers below are preserved as historical observations, not independently revalidated evidence of savings. In particular, access to other indexed projects through the graph root was specific to the TokenSave arms, so we cannot assume that the comparison was equally affected on both sides.
-
-### What we found and changed
-
-The runner did not fully separate agent sessions, their MCP servers and code submitted for grading from protected evaluation resources. Earlier runs could expose held-out tests; other weaknesses involved access outside the intended project, operator resources and shared grading state.
-
-In [benchmark PR #112](https://github.com/tokensave-dev/tokensave-benchmarks/pull/112), we introduced Bubblewrap isolation for files, processes and IPC, additional Landlock restrictions, network isolation for graders and fresh grading copies. Strict runs check the isolation prerequisites before paid calls and fail closed when a required layer is unavailable. An explicit unsandboxed override is recorded in the manifest.
-
-Negative controls and tests with the real TokenSave server passed, but at the time of this update no paid live-agent session had run under the new sandbox. Remaining reliability work is tracked in [#113](https://github.com/tokensave-dev/tokensave-benchmarks/issues/113).
-
-### How we will revalidate the results
-
-We plan to resolve the remaining sandbox issues, run a live-agent smoke test, repeat affected comparisons with pinned configurations and publish the new records alongside the originals. We will reassess cost and correctness claims rather than assume the original conclusions hold. The estimated maximum budget for repeating the affected main runs is $159.24; those reruns have not started.
-
-See the [isolation audit](https://github.com/tokensave-dev/tokensave-benchmarks/blob/main/benchmarks/agent-pilot/ISOLATION.md) and [tracking issue #104](https://github.com/tokensave-dev/tokensave-benchmarks/issues/104).
+A subsequent audit found that 46 of 52 historical record files came from runs where evaluation leakage was possible. No record shows actual exploitation. The historical measurements below are preserved, but affected comparisons await revalidation under strict isolation. Read our [dedicated article on the findings, fixes and remaining limitations](/blog/benchmark-isolation-lessons/).
 
 ## The results at a glance
 
