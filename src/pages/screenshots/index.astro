@@ -1,7 +1,7 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
 
-const commit = "5de753aec860a28def2d237f4151545c78685f70";
+const commit = "1d190c85196a89fbab1cbdea0dd489e6371ab725";
 const source = `https://github.com/tokensave-dev/tokensave-cli/tree/${commit}`;
 const guides = `https://github.com/tokensave-dev/tokensave-cli/blob/${commit}/docs/guide`;
 const cliGuide = `${guides}/CLI-REFERENCE.md?plain=1`;
@@ -19,9 +19,9 @@ const views = [
     id: "monitor",
     title: "Monitor",
     command: "tokensave tui monitor",
-    description: "See estimated token savings by project and tool as activity arrives.",
-    keys: "Press Tab to switch tables, / to filter rows, and Enter to inspect a project’s tools.",
-    alt: "Monitor shows estimated token savings for three demo projects, with the Projects table focused. The cards show an estimated cost of $0.14 today and $1.41 over seven days, and the coverage panel marks Claude data as complete.",
+    description: "See estimated token savings by project and tool as activity arrives, with today’s estimated cost and usage over time.",
+    keys: "Press Tab to switch tables, / to filter rows, Enter to inspect a project’s tools, and H for more history.",
+    alt: "Monitor shows cards with an estimated cost of $0.81 today and $3.14 over seven days. Below them, a chart of today’s usage by hour sits beside provider coverage, and tables list estimated savings for three demo projects with share bars and for five tools.",
     docs: `${guides}/TOKEN-TRACKING.md#live-monitor`,
   },
   {
@@ -34,6 +34,42 @@ const views = [
     docs: `${cliGuide}#L127`,
   },
   {
+    id: "projects",
+    title: "Projects",
+    command: "tokensave tui list",
+    description: "Browse registered projects and the branch indexes on disk.",
+    keys: "Press / to search, Enter to open an index in Status, and B to browse the project’s branches.",
+    alt: "Projects lists four indexes on disk: the orders and tokensave projects on main, and the quality project on main and feature/routing.",
+    docs: `${cliGuide}#L378`,
+  },
+  {
+    id: "branches",
+    title: "Branches",
+    command: "tokensave tui branch list",
+    description: "Inspect the tracked branch indexes of one project.",
+    keys: "Use the arrows to select a branch, Enter to inspect its index in Status, and R to reload.",
+    alt: "Branches shows two indexes of a demo project. The checked-out feature/routing branch is selected, with its index size, sync age and parent branch in the detail panel.",
+    docs: `${cliGuide}#L388`,
+  },
+  {
+    id: "gain",
+    title: "Gain",
+    command: "tokensave tui gain",
+    description: "Explore estimated token savings from the local ledger by day and by tool.",
+    keys: "Press T to change the date range, P to switch between this project and all projects, and Tab to switch tables.",
+    alt: "Gain shows synthetic savings by day beside totals for five tools, and says that verified A/B savings are unavailable.",
+    docs: `${cliGuide}#L366`,
+  },
+  {
+    id: "cost",
+    title: "Cost",
+    command: "tokensave tui cost",
+    description: "Review estimated and locally reported usage costs by model, agent and task.",
+    keys: "Press T to change the time range, Tab to switch breakdowns, and / to filter the table.",
+    alt: "Cost shows an estimated $3.14 for seven days of synthetic Claude Code sessions, a chart by day and a breakdown by model. It says that the full billed spend is unavailable.",
+    docs: `${cliGuide}#L372`,
+  },
+  {
     id: "doctor",
     title: "Doctor",
     command: "tokensave tui doctor",
@@ -41,6 +77,15 @@ const views = [
     keys: "Use the arrows to select a group, Enter to open its findings, Esc to go back, and R to rerun checks.",
     alt: "Doctor shows diagnostic groups beside the selected group’s findings and a summary of issues and warnings.",
     docs: `${cliGuide}#L151`,
+  },
+  {
+    id: "verify",
+    title: "Verify",
+    command: "tokensave tui verify",
+    description: "Check an index for integrity problems without changing it.",
+    keys: "Press Enter to inspect a finding, D for the deep check, and R to rerun.",
+    alt: "Verify reports a complete quick check of the demo repository with no findings in 956 files.",
+    docs: `${cliGuide}#L230`,
   },
   {
     id: "discover",
@@ -86,6 +131,15 @@ const views = [
     keys: "Press Enter or S to start, Esc to cancel, and S again to repeat the run and see the change.",
     alt: "The Bench view before a run on the demo TokenSave repository. It lists the project, index branch, built-in set of ten queries and node limit, and says that tokens are estimates and correctness is not measured.",
     docs: `${cliGuide}#L312`,
+  },
+  {
+    id: "tools",
+    title: "Tools",
+    command: "tokensave tui tool",
+    description: "Browse the MCP tools of a project and run them from a form. A tool with possible write effects runs only after you confirm it.",
+    keys: "Press / to filter, Enter to open a tool or edit a field, and F5 to run or review.",
+    alt: "Tools lists the eleven core MCP tools with their descriptions, from tokensave_body to tokensave_str_replace.",
+    docs: `${cliGuide}#L241`,
   },
   {
     id: "install",
