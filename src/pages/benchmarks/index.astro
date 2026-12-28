@@ -57,13 +57,13 @@ const unused = additionalSandboxChecks.unusedOverhead;
     <strong>Release-candidate vs. stable status:</strong> The December 27 end-to-end benchmark suite was recorded on <strong><time datetime={provenance.agentBenchmarkDate}>December 27, 2026</time></strong> with <strong>Claude Code {haikuMix.agentVersion}</strong> and pre-release builds <strong>TokenSave 8.0.0-rc.8 and 8.0.0-rc.9</strong> (<a href={`${pinnedBlob}/benchmarks/agent-pilot/RESULTS.md`}>source commit <code>{provenance.shortCommit}</code></a>). The latest stable CLI release (<a href={provenance.latestStableRelease.releaseUrl}>v{provenance.latestStableRelease.version}</a>, <time datetime={provenance.latestStableRelease.date}>December 5, 2026</time>) has <strong>no sandbox-validated end-to-end agent runs</strong>; its published measurements are in <a href="#historical-results">Historical &amp; retrieval microbenchmarks</a>. A follow-up <a href="#agent-go">Go caller search</a> ran on <time datetime="2026-12-28">December 28, 2026</time> with the same Claude Code version and TokenSave 8.0.0-rc.9. End-to-end benchmarks for Codex CLI, OpenCode, Copilot and other agents are <a href="#agent-coverage">not yet available</a>.
   </p>
 
-  <PageContents links={[
-    { href: "#agent-results", text: "End-to-end coding-agent benchmarks (Claude Code, 8.0.0-rc)" },
-    { href: "#when-it-helps", text: "Where TokenSave helps — and where native tools are enough" },
-    { href: "#agent-coverage", text: "Agent coverage: Claude Code, Codex, and other agents" },
-    { href: "#try-locally", text: "Try TokenSave and benchmark your own repository" },
-    { href: "#historical-results", text: "Historical benchmarks, retrieval microbenchmarks, and user reports" },
-    { href: "#methodology", text: "Methodology, provenance, and how results are maintained" },
+  <PageContents sections={[
+    { id: "agent-results", text: "End-to-end coding-agent benchmarks (Claude Code, 8.0.0-rc)" },
+    { id: "when-it-helps", text: "Where TokenSave helps — and where native tools are enough" },
+    { id: "agent-coverage", text: "Agent coverage: Claude Code, Codex, and other agents" },
+    { id: "try-locally", text: "Try TokenSave and benchmark your own repository" },
+    { id: "historical-results", text: "Historical benchmarks, retrieval microbenchmarks, and user reports" },
+    { id: "methodology", text: "Methodology, provenance, and how results are maintained" },
   ]} />
 
   <section class="card" aria-labelledby="agent-results">

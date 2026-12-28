@@ -104,6 +104,30 @@ test.describe("community counter", () => {
   });
 });
 
+test.describe("on-page indexes", () => {
+  for (const route of ["/benchmarks/", "/blog/worktree-index-isolation/", "/community/", "/features/"]) {
+    test(`section buttons focus their headings on ${route}`, async ({ page }) => {
+      await stubNetwork(page);
+      await page.goto(route);
+      const index = page.getByRole("navigation", { name: "On this page" });
+      await expect(index.getByRole("link")).toHaveCount(0);
+
+      const buttons = index.getByRole("button");
+      for (const [position, key] of ["Enter", "Space"].entries()) {
+        const button = buttons.nth(position);
+        const id = await button.getAttribute("data-section-id");
+        await button.focus();
+        await button.press(key);
+        await expect(page.locator("h2:target")).toHaveAttribute("id", id);
+        await expect(page.locator("h2:target")).toBeFocused();
+      }
+
+      await page.goBack();
+      await expect(page.locator("h2:target")).toHaveAttribute("id", await buttons.first().getAttribute("data-section-id"));
+    });
+  }
+});
+
 test.describe("tables and code", { tag: "@desktop-only" }, () => {
 
   test("comparison tables expose row and column headers in a named, focusable region", async ({ page }) => {

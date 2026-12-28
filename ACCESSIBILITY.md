@@ -74,7 +74,7 @@ npm run lighthouse                # Lighthouse CI against dist/
 
 ## Contributor guidelines
 
-- Use native elements (`a` for navigation, `button` for actions, real `table`/`th`, lists for groups of links). Add ARIA only when no native element fits, and never put `aria-label` on a plain `div` or `span`.
+- Use native elements (`a` for links, `button` for actions and “On this page” entries, and native tables, headers and lists). Add ARIA only when no native element fits, and never put `aria-label` on a plain `div` or `span`.
 - Keep one `h1` per page and do not skip heading levels.
 - Every image needs `alt`: describe informative images, and use `alt=""` for decorative ones. Inline SVG icons need `aria-hidden="true"`, or a `<title>` if they are the only content of a control. Icon-only controls need an accessible name that includes any visible text.
 - Do not convey meaning with colour alone; underline links inside text.

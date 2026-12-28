@@ -27,7 +27,7 @@ const formatted = date.toLocaleDateString("en", { year: "numeric", month: "long"
     <p class="post-back"><a href="/blog/">All posts</a></p>
     <h1>{post.data.title}</h1>
     <p class="post-meta"><time datetime={date.toISOString().slice(0, 10)}>{formatted}</time> · {post.data.author}</p>
-    <PageContents links={sections.map(({ slug, text }) => ({ href: `#${slug}`, text }))} />
+    <PageContents sections={sections.map(({ slug, text }) => ({ id: slug, text }))} />
     <Content />
   </article>
 </SiteLayout>

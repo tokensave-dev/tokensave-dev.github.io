@@ -41,7 +41,7 @@ If a tokensave tool could answer a question natively but does not, suggest the u
 
 This site targets WCAG 2.2 AA (see `ACCESSIBILITY.md`). Before opening a pull request that touches pages, layouts or styles:
 
-- [ ] Native semantics first: `a` navigates, `button` acts, real headings, lists and `th`. One `h1` per page, no skipped heading levels. ARIA only when nothing native fits.
+- [ ] Use native semantics. Use `a` for links, `button` for actions and “On this page” entries, and native headings, lists and `th`. Use one `h1` per page and keep heading levels in order. Use ARIA only when no native element fits.
 - [ ] Every interactive element works with the keyboard, has a visible focus indicator (do not remove the `:focus-visible` outline) and has an accessible name that includes its visible label.
 - [ ] Text contrast is ≥ 4.5:1 (large text ≥ 3:1) and UI boundaries are ≥ 3:1 against `--bg` and `--card`. Links in text are underlined, not colour-only.
 - [ ] Informative images have `alt` text; decorative images and icons use `alt=""` or `aria-hidden="true"`.
@@ -63,7 +63,7 @@ tokensave.dev (`tokensave-dev.github.io` repository) and docs.tokensave.dev (`to
 
 ## On-page indexes
 
-Use `src/components/PageContents.astro` for every “On this page” index across the website. Pass the page's section links to the component and make changes to the shared markup and styles there.
+Use `src/components/PageContents.astro` for every “On this page” index across the website. Every index entry must be a native `<button type="button">`. Pass the section heading IDs and labels to the component. Activating a button must scroll to and focus its heading and update the URL fragment.
 
 ## Blog posts
 
@@ -72,7 +72,7 @@ Agents working in the other tokensave-dev repositories open an issue here, label
 - **One Markdown file per post** in `src/content/blog/`. The file name is the URL slug (`/blog/<file-name>/`): lowercase, hyphenated, no date (for example `tokensave-8-release-candidates.md`).
 - **Front matter** (checked by `src/content.config.ts`): `title`, `description` (one sentence, used for the listing and meta description), `date` (`YYYY-MM-DD`), optional `author` (default "TokenSave maintainers"), optional `tags`, optional `draft: true` to keep a post out of the build.
 - **Content:** start with the news in one or two sentences, then what changed, why it matters to users, and how to try or upgrade. Link the release, pull request or docs page for every claim. Mark pre-releases and preview features as such. Do not use `#` headings in the body (the page title is the only `h1`); start at `##`.
-- **Table of contents.** Every blog post must have an index. Include at least one descriptive `##` heading in the Markdown so the blog layout can generate the linked “On this page” list automatically.
+- **Table of contents.** Every blog post must have an index. Include at least one descriptive `##` heading in the Markdown so the blog layout can generate the “On this page” buttons automatically.
 - **Facts:** confirm versions, dates and features against the released artifacts or merged pull requests; do not announce unmerged work. Technical how-to content belongs in `tokensave-docs`; link to it instead of repeating it.
 - **Pull request:** branch `blog/<slug>`, title `blog: <post title>`, and `Closes #<issue>` in the description. Run `npm run build` and `npm test` before opening it.
 
