@@ -4,10 +4,10 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 const docs = "https://docs.tokensave.dev";
 
 // Checked against the TokenSave CLI 7.19.1 release (CHANGELOG.md) and docs.tokensave.dev on 7 December 2026.
-// List only released features here; mark experimental and opt-in ones with `status`.
+// Target: 8.0.0 stable. Keep prerelease and proposed capabilities explicitly labeled until release verification.
 type Feature = {
   title: string;
-  status?: "Experimental" | "Opt-in";
+  status?: "Experimental" | "Opt-in" | "Release candidate" | "Planned";
   body: string;
   code?: string;
   link: { href: string; label: string };
@@ -17,6 +17,67 @@ const parts = (text: string) => text.split("`").map((value, index) => ({ value, 
 type Section = { id: string; title: string; intro: string; features: Feature[] };
 
 const sections: Section[] = [
+{
+  "id": "version-8",
+  "title": "New in TokenSave 8",
+  "intro": "Implemented in the 8.0.0 release candidate series; stable availability depends on the final release.",
+  "features": [
+    {
+      "title": "Modular code intelligence",
+      "body": "A separate Rust core engine handles extraction, resolution, graph queries and indexing, with a separate MCP crate for agent access.",
+      "status": "Release candidate",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/blob/main/CHANGELOG.md",
+        "label": "Release notes"
+      }
+    },
+    {
+      "title": "Isolated linked worktrees",
+      "body": "Linked worktrees use their own indexes by default, rather than borrowing an outer checkout's graph. Sharing remains explicit and opt-in.",
+      "status": "Release candidate",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/blob/main/CHANGELOG.md",
+        "label": "Release notes"
+      }
+    },
+    {
+      "title": "Resilient agent search",
+      "body": "Scoped native-search fallback permits a retry when graph search fails or finds nothing, and automatically recovers after repeated failures.",
+      "status": "Release candidate",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/blob/main/CHANGELOG.md",
+        "label": "Release notes"
+      }
+    },
+    {
+      "title": "Improved type-level call graphs",
+      "body": "Inspect calls across C# partial types and Rust impl blocks, with member attribution.",
+      "status": "Release candidate",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/blob/main/CHANGELOG.md",
+        "label": "Release notes"
+      }
+    },
+    {
+      "title": "More reliable agent integrations",
+      "body": "Improved Kilo and Pi guidance, Claude Code session reset recovery, and flatter MCP schemas for strict providers.",
+      "status": "Release candidate",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/blob/main/CHANGELOG.md",
+        "label": "Release notes"
+      }
+    },
+    {
+      "title": "Index freshness and concurrency",
+      "body": "Incomplete or building indexes are reported explicitly; branch changes trigger background synchronization, and concurrent database access has additional safeguards.",
+      "status": "Release candidate",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/blob/main/CHANGELOG.md",
+        "label": "Release notes"
+      }
+    }
+  ]
+},
   {
     id: "interoperability",
     title: "Open formats and other tools",
@@ -147,7 +208,7 @@ const sections: Section[] = [
     features: [
       {
         title: "One graph per branch",
-        body: "Each tracked branch has its own graph, so switching branches never gives stale results and never re-indexes files already parsed. New branches and worktrees are tracked automatically. Agents can search another branch or compare symbols between branches.",
+        body: "Each tracked branch has its own graph. Branch tracking can reuse previously parsed files; check index freshness after switching branches. In 8.0.0 release candidates, linked worktrees are isolated by default. Agents can search another branch or compare symbols between branches.",
         code: "tokensave branch add\ntokensave branch list",
         link: { href: `${docs}/guides/multi-branch/`, label: "Multi-branch guide" },
       },
@@ -188,7 +249,7 @@ const sections: Section[] = [
       },
       {
         title: "Token cost and savings",
-        body: "`tokensave cost` reports agent spend by agent, model or task, and `tokensave gain` the tokens saved per tool and per day. `tokensave monitor` shows MCP calls across all projects live.",
+        body: "`tokensave cost` reports agent spend by agent, model or task, and `tokensave gain` estimates retrieval savings per tool and per day; these estimates are not proof of end-to-end agent token savings. `tokensave monitor` shows MCP calls across all projects live.",
         code: "tokensave cost --by-agent\ntokensave gain --by-tool",
         link: { href: `${docs}/reference/cli/#tokensave-cost`, label: "cost reference" },
       },
@@ -205,11 +266,162 @@ const sections: Section[] = [
       },
     ],
   },
+{
+  "id": "planned",
+  "title": "Roadmap and stable-release candidates",
+  "intro": "These are tracked proposals or work in progress, not shipped capabilities. Inclusion in 8.0.0 stable is not guaranteed; some may land in later 8.x releases.",
+  "features": [
+    {
+      "title": "Lite and Full editions",
+      "body": "Compile distinct binary editions with different capability sets.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1376",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Standalone code intelligence",
+      "body": "Make code intelligence available independently of MCP and agent plugins.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1382",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Native agent plugins and zero-touch setup",
+      "body": "Align plugin capabilities with Lite and automate setup without manual CLI commands.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-plugins/issues/20",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Shared worktree base and overlays",
+      "body": "Reuse a base index with incremental worktree overlays while retaining isolation.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-core/issues/36",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Cross-process resource coordination",
+      "body": "Coordinate CPU and memory consumption across concurrent agent processes.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-core/issues/37",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Session-aware workspace changes",
+      "body": "Handle directory and workspace changes in running MCP sessions.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-mcp/issues/38",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Shared agent memory",
+      "body": "Allow supported agents to share memory through an explicit global opt-in.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1431",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Terminal monitor redesign",
+      "body": "Move the live monitor to Ratatui.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1430",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Adaptive context and model routing",
+      "body": "Explore graph-first task routing, lightweight delegation and more efficient context retrieval.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1402",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Real-world agent evaluations",
+      "body": "Measure end-to-end task correctness, token consumption and overhead against native agent workflows, including cheaper models.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-benchmarks/issues/3",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "ABAP validation",
+      "body": "Benchmark indexing and retrieval against real SAP repositories before making broad support claims.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-mcp/issues/33",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Native plugin accounting",
+      "body": "Move transcript accounting and session receipts into the MCP layer for native plugins.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1353",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Engineering intelligence",
+      "body": "Explore architectural dependency rules and runtime coverage ingestion into the graph.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1104",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Project knowledge and issue history",
+      "body": "Explore archiving project issues alongside the code graph and persistent agent knowledge.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/1326",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Additional agent and local model integrations",
+      "body": "Evaluate additional native plugins and local LLM platforms.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-plugins/issues/2",
+        "label": "Track proposal"
+      }
+    },
+    {
+      "title": "Semantic search",
+      "body": "Explore optional embedding-based search over indexed symbols.",
+      "status": "Planned",
+      "link": {
+        "href": "https://github.com/tokensave-dev/tokensave-cli/issues/844",
+        "label": "Track proposal"
+      }
+    }
+  ]
+},
 ];
 ---
 <SiteLayout title="Features | TokenSave" description="What TokenSave does beyond search and impact analysis: OKF knowledge bundles, SCIP comparison, code-health analytics, safe refactoring, per-branch graphs, session memory and more.">
-  <h1>Beyond search: TokenSave features</h1>
-  <p class="lead">Search by meaning, callers and impact analysis are where TokenSave starts. The same local graph also powers open-format interoperability, code-health analytics, safe refactoring, per-branch indexes and memory across sessions. Everything on this page is in <a href="/changelog/">TokenSave CLI 7.19.1</a>, the latest stable release.</p>
+  <h1>TokenSave 8: features and roadmap</h1>
+  <p class="lead">Search by meaning, callers and impact analysis are where TokenSave starts. The same local graph also powers open-format interoperability, code-health analytics, safe refactoring, per-branch indexes and memory across sessions. This page targets TokenSave 8.0.0 stable. Existing stable capabilities, release-candidate additions and planned work are distinguished below. See the <a href="/changelog/">changelog</a> for currently released versions.</p>
   <p class="lead">To keep each request small, agents see only the core tools at first. They list the others by area with <code>tokensave_more</code>; see <a href={`${docs}/reference/mcp/#listing-fewer-tools`}>listing fewer tools</a>.</p>
 
   <nav class="page-toc" aria-label="On this page">
@@ -235,7 +447,7 @@ const sections: Section[] = [
 
   <section aria-labelledby="get-started">
     <h2 id="get-started">Get started</h2>
-    <p>Install TokenSave and index a project, then ask your agent for any of the tools above. See the <a href={`${docs}/reference/mcp/`}>MCP tool reference</a> and the <a href={`${docs}/reference/cli/`}>CLI reference</a> for every option.</p>
+    <p>Install TokenSave and index a project, then ask your agent for tools supported by your installed version. Planned features are not available merely because they appear on this page. See the <a href={`${docs}/reference/mcp/`}>MCP tool reference</a> and the <a href={`${docs}/reference/cli/`}>CLI reference</a> for every option.</p>
     <a class="button" href={`${docs}/getting-started/installation/`}>Install TokenSave</a>
   </section>
 </SiteLayout>
