@@ -94,6 +94,13 @@ Every benchmark shown on the site (the benchmarks page, the home page, blog post
 - **No result without its baseline.** Do not show TokenSave-only numbers (for example "uses 40k tokens") or compare against other tools in place of the no-TokenSave run.
 - **Same measures for both runs:** for example tokens, tool calls, cost, wall time and task success, with the number of runs and the variance. Link the raw data and exact commands, as the methodology section of `src/pages/benchmarks/index.astro` requires.
 
+## Organization-wide pull request reviews
+
+When asked to review pull requests across `tokensave-dev`, enumerate open
+pull requests in every repository in the organization and apply any filters
+the requester specified. Submit reviews through GitHub's built-in pull
+request review feature.
+
 ## Organization-wide GitHub issue label colors
 
 When creating, applying or maintaining issue labels in any `tokensave-dev`
